@@ -42,9 +42,13 @@ def main():
         if hoje.weekday() > 2:            # só segunda, terça e quarta
             return
         sexta = hoje - dt.timedelta(days=(hoje.weekday() - 4) % 7)
-        if ultima_coleta() < sexta:       # o BC ainda não publicou o boletim desta semana
+        ultima = ultima_coleta()
+        # Sexta feriado (ex.: 20/11, Consciência Negra): a coleta termina no último dia útil antes dela.
+        # O boletim saiu se a API já tem algum dia depois da sexta anterior.
+        if ultima <= sexta - dt.timedelta(days=7):
             print(f"boletim de {sexta} ainda não saiu", file=sys.stderr)
             return
+        sexta = min(ultima, sexta)
     if glob.glob(os.path.join("posts", "*", f"FOCUS-{sexta}", "publicado.json")):
         print(f"boletim de {sexta} já publicado", file=sys.stderr)
         return
