@@ -1,6 +1,6 @@
 # Comparador de Ativos · Maison Hub
 
-Comparador de fundos de investimento, ações, FIIs e BDRs da B3, títulos do Tesouro Nacional, renda fixa e benchmarks, com **10 anos de histórico** (benchmarks desde o Plano Real, julho de 1994), publicado em **hubmaison.com/comparadordeativos**.
+Comparador de fundos de investimento, ações, FIIs, ETFs e BDRs da B3, títulos do Tesouro Nacional, renda fixa e benchmarks, com **10 anos de histórico** (benchmarks desde o Plano Real, julho de 1994), publicado em **hubmaison.com/comparadordeativos**.
 Os dados vêm dos dados abertos da CVM (informe diário e cadastro de fundos), do Banco Central (CDI, IPCA, poupança e PTAX pelo SGS),
 do Tesouro Transparente (preços e taxas do Tesouro Nacional), da B3 (Ibovespa, IFIX, os arquivos COTAHIST com as cotações de ações, FIIs e BDRs e a API de empresas e fundos listados com os eventos societários), da CVM (informe mensal dos FIIs, com o rendimento de cada mês), da Nasdaq (Nasdaq 100, S&P 500 via ETF SPY, MSCI World via URTH,
 ouro via GLD e inteligência artificial via AIQ) e da Coinbase (bitcoin em dólar, convertido pela PTAX), com CoinGecko, Yahoo Finance, Stooq e FRED como reservas,
@@ -129,6 +129,67 @@ comparação com o CDI que não vale para um prefixado); os gráficos de alocaç
 rodapé da página. No relatório a linha da carteira é branca no tema escuro e quase preta no claro; na tabela do Portfólio, renda fixa e Tesouro mostram a taxa contratada sob o nome e a perspectiva vem com "a.a."; a página dos últimos 12 meses chama-se "Rentabilidade passada"; na capa, o símbolo da Maison junto de "Equipe Maison" é branco (escuro no tema claro) e o conjunto vai da borda esquerda à direita do QR. O relatório leva o lockup oficial Maison Invest + XP (negativo no tema escuro, cor no claro) com o descritivo "Private", a página "Portfólio" e as rosquinhas com o número de ativos e a parcela em renda fixa no miolo; a alocação por tipo divide em prefixado, pós-fixado, inflação+, multimercados, renda variável, exterior e alternativos. As rosquinhas têm bisel (anel em gradiente e sombra interna); a página de gestoras e emissores quebra em continuações a cada três casas. Cada ativo tem a sua página: o cabeçalho com ícone da gestora, do emissor ou do Tesouro (ticker nas ações), nome e classe fica acima do card de indicadores, gráfico de área (últimos 12 meses nos fundos e nas ações, contra o CDI ou o índice; perspectiva no Tesouro
 e na renda fixa), a leitura do modelo e os textos do perfil (gestora e equipe, estratégia e posicionamento do fundo; tipo do título do Tesouro; papel e emissor da renda
 fixa). A última página, "Gestoras e emissores", resume cada casa, a trajetória dos gestores, cada banco emissor e o Tesouro Nacional.
+
+## Valuation de ações, ETFs e nomes (v23)
+
+A página tem duas áreas, trocadas pelo cabeçalho e pelo endereço: o **Comparador** (`#comparador`) e o **Valuation de ações**
+(`#valuation`, `#valuation/setores/<setor>`, `#valuation/empresa/<TICKER>`). A seleção é a mesma nas duas: o botão de adicionar de
+cada empresa no Valuation chama o `adicionar()` do comparador, e a bandeja no pé da tela leva de volta à comparação.
+
+- **Triagem**: uma linha por companhia (a classe de ação mais negociada; a chave dos filtros mostra todas), cinco grupos de
+  indicadores (múltiplos, rentabilidade, endividamento, crescimento e 12 trimestres), filtro por setor e subsetor, faixas mínimo e
+  máximo por indicador e a **ordenação composta**: quem usa escolhe os indicadores e os pesos, e a tabela é ordenada pela soma
+  ponderada da posição de cada empresa (não é nota da casa). O ponto sob cada número mostra a posição no subsetor (ou no setor,
+  quando o subsetor tem menos de seis empresas com o dado).
+- **Setores**: medianas por setor e subsetor (classificação da B3) e, no setor em foco, a dispersão de dois indicadores à escolha,
+  a lista das empresas e a evolução de receita, EBITDA e patrimônio de até cinco pares em 12 trimestres.
+- **Empresa**: múltiplos com a mediana do grupo e do mercado e a faixa do próprio histórico de 36 meses, gráfico mensal de P/L,
+  P/VP, EV/EBITDA e preço, resultado e margens por trimestre, demonstrações (trimestre ou 12 meses) e os pares.
+
+Arquivos novos e mudanças no robô:
+
+- `fundamentos.py` lê mais contas dos ITR/DFP da CVM (custo 3.02, resultado bruto 3.03, despesas operacionais 3.04, resultado
+  financeiro 3.06, ativo circulante 1.01 e passivo circulante 2.01; o nome da conta confirma, porque bancos e seguradoras usam
+  outro plano) e calcula ROE, ROA, margens, dívida líquida/EBITDA, dívida líquida/PL, passivo/ativo, liquidez corrente, EV/EBIT,
+  P/receita e o crescimento do lucro. `EXTRATO_VERSAO = 5` refaz o cache dos extratos na primeira execução.
+- `data/valuation.json`: uma linha por ação com demonstrações (colunas em `fundamentos.VAL_COLUNAS`), com as minisséries de 12
+  trimestres e a faixa de 36 meses de P/VP, EV/EBITDA e P/L.
+- `data/resultados/TICKER.json` ganha três chaves, `serie_x` (linhas novas por trimestre), `indicadores` e `historico_pl`. As chaves
+  que o post de resultados do Instagram lê (`serie`, `multiplos`, `historico`...) não mudam de formato; o campo `empresa` passa a
+  trazer o nome de leitura (ver abaixo).
+- **ETFs**: no COTAHIST saem com BDI 14 e espécie CI, como FI-Infra, Fiagro e FIP; entram só os códigos da lista de fundos
+  listados da B3 (`GetListFunds`, tipos ETF, ETF-RF, ETF-FII e ETF-Cripto), renovada a cada 7 dias, com reserva em
+  `pipeline/etfs_b3.json`. Tipo `etf` no `acoes.json`, com a classe (Ações Brasil, Ações internacionais, Renda fixa, Cripto,
+  Commodities, Câmbio, Imobiliário) na coluna `setor`. Sem fonte aberta de proventos: a série é a da cota.
+- **BDRs de empresas brasileiras** (Inter, Nubank, XP, JBS, Aura, Stone, PagSeguro...): `acoes.BDR_BRASIL` dá nome de leitura,
+  setor e apelidos de busca; a coluna `br` do `acoes.json` faz o site listá-los também em Ações. Não entregam ITR/DFP à CVM e por
+  isso não têm ficha de valuation.
+- **Nomes e busca**: `acoes.NOMES` corrige os nomes de pregão abreviados do COTAHIST ("Itauunibanco" vira "Itaú Unibanco"),
+  `_limpa_nome` tira "S/A" e põe siglas em maiúsculas, e `acoes.APELIDOS` (coluna `ap`) faz a busca achar "magalu", "banco inter".
+- `acoes.json` ganha as colunas `p_l`, `roe`, `ml`, `dl_ebitda`, `mcap`, `ap` e `br`, e o `dy12` passa a vir também para as ações
+  (proventos em dinheiro dos últimos 12 meses ÷ cotação).
+
+- **Tabela personalizada e Overall**: aba própria (`#valuation/personalizada`). Tudo se ajusta no cabeçalho da coluna: o nome
+  abre um menu para trocar o indicador por outro, ordenar, mudar a direção (menor ou maior valor pontua mais), o peso ou remover a
+  coluna; a barra em cinco partes ao lado dá o peso de 0 a 5 (clique no ponto da barra, arraste ou setas do teclado); o botão de mais no fim do cabeçalho
+  põe e tira colunas (até 14). A tabela começa **sem pesos**, ordenada pelas maiores empresas; o Overall (0 a 100) aparece entre a
+  empresa e o primeiro indicador quando algum indicador ganha peso. Sugestões de peso (múltiplos menores, rentabilidade,
+  dividendos, crescimento, menos dívida, peso igual) servem de ponto de partida. O Overall é a média ponderada da posição da
+  empresa nos indicadores com peso, entre as empresas do recorte; a barra sob cada número mostra quanto o indicador soma ou tira.
+  Indicador que não vale para bancos e seguradoras fica fora da conta deles; dado ausente por outro motivo pontua zero. A escolha
+  fica no `localStorage` do navegador (`maison.valuation.personalizada.v2`). Os chips de setor aceitam mais de um setor ao mesmo tempo.
+- **Ficha**: faixa do setor em cada indicador (mínimo, quartis, mediana, máximo, um risco por empresa), faixa do próprio
+  histórico (36 meses nos múltiplos; trimestres nas margens, no ROE e na alavancagem), P/VP, P/L, EV/EBITDA e preço lado a lado,
+  e análise vertical nas demonstrações (percentual da receita líquida ou do lucro bruto; no balanço, do ativo total).
+- **Análise gráfica** (`#valuation/empresa/<TICKER>/grafico`): candles diários, semanais ou mensais, médias móveis aritméticas e
+  exponenciais (combinações prontas e personalizadas), Bandas de Bollinger (20, 2), volume, IFR (14), MACD (12, 26, 9) e
+  estocástico lento (14, 3, 3). Os dados vêm de `data/ohlc/TICKER.json`, que o robô passa a gravar para as ações: abertura,
+  máxima, mínima e fechamento do COTAHIST (campos PREABE, PREMAX, PREMIN e PREULT), na base de ações de hoje, e o volume
+  financeiro em milhares de reais, nos últimos 5 anos (`acoes.doc_ohlc`). Sem esse arquivo o gráfico usa os fechamentos já
+  publicados, em linha.
+
+Ordem de publicação: primeiro a página (ela trata o tipo `etf` e avisa enquanto o `valuation.json` não existe), depois o robô.
+Os testes do v23 (Playwright) e os patches que geram esta versão a partir da anterior ficam fora do repositório.
 
 ## Rodar localmente
 
