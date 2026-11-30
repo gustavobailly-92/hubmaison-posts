@@ -1,6 +1,6 @@
 {
   "referencia": "2026-11-26",
-  "gerado": "2026-11-30T12:37:50Z",
+  "gerado": "2026-11-30T12:51:33Z",
   "fundos_publicados": 10183,
   "fundos_na_matriz": 16434,
   "fundos_xp": 1005,
@@ -32,7 +32,7 @@
     "^BVSP",
     "URTH"
   ],
-  "acoes": 1062,
+  "acoes": 1220,
   "bdrs": 469,
   "fiis": 277,
   "descartados_parados": 512,
@@ -166,8 +166,7 @@
   ],
   "avisos": [
     "CDI sem valor em 22 dias do calendário (tratados como 0)",
-    "Tesouro Direto: download recusado pelo Tesouro Transparente (HTTP Error 429: Too Many Requests); títulos publicados pela cópia em cache, com preços e taxas até 27/11/2026",
     "ações: 24 papéis sem proventos na série (BDRs, ou sem resposta da B3/CVM)"
   ],
-  "duracao_s": 907
+  "duracao_s": 724
 }
