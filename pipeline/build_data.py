@@ -730,7 +730,7 @@ def main() -> int:
 
     hoje = date.fromisoformat(args.hoje) if args.hoje else date.today()
     os.makedirs(args.out, exist_ok=True)
-    for sub in ("fundos", "bench", "tesouro", "hist", "acoes", "resultados"):
+    for sub in ("fundos", "bench", "tesouro", "hist", "acoes", "resultados", "ohlc"):
         os.makedirs(os.path.join(args.out, sub), exist_ok=True)
     os.makedirs(args.cache, exist_ok=True)
     avisos: list[str] = []
@@ -1139,10 +1139,11 @@ def main() -> int:
         except Exception as e:  # noqa: BLE001
             avisos.append(f"ações e BDRs falharam: {e}")
             papeis = []
-        n_bdr = n_fii = 0
+        n_bdr = n_fii = n_etf = n_ohlc = 0
+        val_rows = []     # área de valuation do site: uma linha por ação com demonstrações na CVM
         res_indice = []   # post diário de resultados: um JSON por ação em resultados/ e o índice com a data de entrega à CVM
         for p in papeis:
-            extra = {k: v for k, v in p.items() if k not in ("q", "qp", "sessoes", "possiveis", "_res")}
+            extra = {k: v for k, v in p.items() if k not in ("q", "qp", "sessoes", "possiveis", "_res", "ohlc")}
             d = doc_serie(p["q"], extra)
             if not d:
                 continue
@@ -1157,6 +1158,10 @@ def main() -> int:
                 p_co = co12_de(qq[1:] / qq[:-1] - 1.0)
             with open(os.path.join(args.out, "acoes", f"{p['ticker']}.json"), "w", encoding="utf-8") as fh:
                 json.dump(d, fh, ensure_ascii=False, separators=(",", ":"))
+            if p.get("ohlc"):   # pregão completo das ações (análise gráfica do valuation)
+                with open(os.path.join(args.out, "ohlc", f"{p['ticker']}.json"), "w", encoding="utf-8") as fh:
+                    json.dump(p["ohlc"], fh, separators=(",", ":"))
+                n_ohlc += 1
             j12 = d["janelas"].get("12") or {}
             j24 = d["janelas"].get("24") or {}
             j36 = d["janelas"].get("36") or {}
@@ -1166,11 +1171,13 @@ def main() -> int:
                                j24.get("ret"), j36.get("ret"), d["premio"], d["premio_w"], p["bm"], round(p["liq"]), round(p["preco"], 2), d["ate"],
                                p.get("ajuste"), p_co,
                                # fundamentos: FIIs (DY 12 m, P/VP) e ações (P/VPA, EV/EBITDA, crescimento de PL, EBITDA e receita em 12/24/36 m)
-                               f.get("dy12"), f.get("pvp"), f.get("pvpa"), f.get("ev_ebitda"),
+                               f.get("dy12") if f.get("dy12") is not None else p.get("dy12"), f.get("pvp"), f.get("pvpa"), f.get("ev_ebitda"),
                                g("g_pl", 0), g("g_pl", 1), g("g_pl", 2), g("g_ebitda", 0), g("g_ebitda", 1), g("g_ebitda", 2),
                                g("g_rec", 0), g("g_rec", 1), g("g_rec", 2), 1 if f.get("fin") else 0, f.get("dt_fund"),
                                # classificação setorial (B3) nas ações; segmento de atuação nos FIIs (B3, CVM ou pelo nome)
-                               p.get("setor"), p.get("subsetor"), p.get("seg")])
+                               p.get("setor"), p.get("subsetor"), p.get("seg"),
+                               # v23: indicadores para os filtros do seletor, apelidos de busca e BDR de empresa brasileira
+                               f.get("p_l"), f.get("roe"), f.get("mrg_liq"), f.get("dl_ebitda"), f.get("mcap"), p.get("ap"), p.get("br") or 0])
             if p.get("_res"):
                 cvm_r, f_r, mcap_r, hist_r, dt_cot = p["_res"]
                 # a data da cotação é a do pregão do preço usado no valor de mercado; d["ate"] segue o calendário dos
@@ -1183,24 +1190,38 @@ def main() -> int:
                     res_indice.append({"ticker": p["ticker"], "empresa": r["empresa"], "cvm": cvm_r, "setor": r["setor"], "periodo": r["periodo"],
                                        "dt": (f_r or {}).get("dt"), "doc": e["doc"], "entrega": e["primeira"], "hora": e.get("hora"), "ultima": e["ultima"], "versao": e["versao"],
                                        "valor_mercado": r["multiplos"]["valor_mercado"], "liq": round(p["liq"]), "financeira": r["financeira"]})
+                    lv = fd.linha_valuation({"ticker": p["ticker"], "empresa": r["empresa"], "especi": p["especi"], "cvm": cvm_r, "setor": p.get("setor"),
+                                             "subsetor": p.get("subsetor"), "seg": p.get("seg"), "liq": p["liq"], "preco": round(p["preco"], 2),
+                                             "dy": p.get("dy12"), "ret12": j12.get("ret"), "vol12": j12.get("vol")}, f_r, f, mcap_r, hist_r)
+                    if lv:
+                        val_rows.append(lv)
             if p["tipo"] == "bdr":
                 n_bdr += 1
             elif p["tipo"] == "fii":
                 n_fii += 1
+            elif p["tipo"] == "etf":
+                n_etf += 1
         with open(os.path.join(args.out, "acoes.json"), "w", encoding="utf-8") as fh:
             json.dump({"colunas": ["ticker", "nome", "tipo", "especi", "ret12", "pcdi12", "sharpe12", "vol12", "ret24", "ret36",
                                    "premio", "premio_w", "bm", "liq", "preco", "ate", "ajuste", "co12",
                                    "dy12", "pvp", "pvpa", "ev_ebitda", "g_pl12", "g_pl24", "g_pl36", "g_eb12", "g_eb24", "g_eb36",
-                                   "g_rec12", "g_rec24", "g_rec36", "fin", "dt_fund", "setor", "subsetor", "seg"],
+                                   "g_rec12", "g_rec24", "g_rec36", "fin", "dt_fund", "setor", "subsetor", "seg",
+                                   "p_l", "roe", "ml", "dl_ebitda", "mcap", "ap", "br"],
                        "acoes": acoes_rows, "info": acoes_info}, fh, ensure_ascii=False, separators=(",", ":"))
         res_indice.sort(key=lambda x: (x["entrega"] or "", x["valor_mercado"] or 0), reverse=True)
         with open(os.path.join(args.out, "resultados", "index.json"), "w", encoding="utf-8") as fh:
             json.dump({"gerado": datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"), "referencia": hoje.isoformat(), "companhias": res_indice},
                       fh, ensure_ascii=False, separators=(",", ":"))
+        val_rows.sort(key=lambda x: -(x[fd.VAL_COLUNAS.index("mcap")] or 0))
+        with open(os.path.join(args.out, "valuation.json"), "w", encoding="utf-8") as fh:
+            json.dump({"gerado": datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"), "referencia": hoje.isoformat(),
+                       "cotacao": acoes_info.get("ultimo_pregao"), "trimestres": fd.TRIMESTRES_VAL, "colunas": fd.VAL_COLUNAS, "linhas": val_rows},
+                      fh, ensure_ascii=False, separators=(",", ":"))
+        log(f"  valuation: {len(val_rows)} ações com múltiplos e indicadores; {n_ohlc} com cotações diárias completas (OHLC)")
         log(f"  resultados: {len(res_indice)} papéis com o JSON do post ({sum(1 for x in res_indice if x['entrega'])} com data de entrega à CVM)")
         n_fund = sum(1 for r in acoes_rows if r[18] is not None or r[20] is not None or r[22] is not None)
         n_setor = sum(1 for r in acoes_rows if r[33] is not None)
-        log(f"  {len(acoes_rows)} papéis publicados ({len(acoes_rows) - n_bdr - n_fii} ações, {n_bdr} BDRs, {n_fii} FIIs); {n_fund} com fundamentos, {n_setor} com setor")
+        log(f"  {len(acoes_rows)} papéis publicados ({len(acoes_rows) - n_bdr - n_fii - n_etf} ações, {n_bdr} BDRs, {n_fii} FIIs, {n_etf} ETFs); {n_fund} com fundamentos, {n_setor} com setor")
 
     log("5/5 índice e metadados")
     if args.sem_extras:
@@ -1227,7 +1248,7 @@ def main() -> int:
         "benchmarks": bench_meta,
         "tesouro": tesouro_meta,
         "historicos": hist_meta,
-        "acoes": {"n": len(acoes_rows), "bdrs": n_bdr, "fiis": n_fii, **{k: v for k, v in acoes_info.items() if k != "papeis_no_arquivo"}},
+        "acoes": {"n": len(acoes_rows), "bdrs": n_bdr, "fiis": n_fii, "etfs": n_etf, **{k: v for k, v in acoes_info.items() if k != "papeis_no_arquivo"}},
         "xp_tipos": [t for t, _ in fx.TIPO_XP],
         "janelas": list(JANELAS),
         "min_cotistas": args.min_cotistas,

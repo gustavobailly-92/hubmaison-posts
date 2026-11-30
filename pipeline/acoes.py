@@ -159,6 +159,155 @@ def _segmento_fii(seg_b3: str | None, seg_cvm: str | None, nome: str | None, com
     return ("Híbrido", "cvm") if seg_cvm else (None, "")
 RAZOES_SPLIT = (2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50, 100)
 
+# --------------------------------------------------------------------------- ETFs
+# No COTAHIST os ETFs saem com código BDI 14 e espécie CI, os mesmos de FI-Infra, Fiagro e FIP: só a lista de fundos
+# listados da B3 separa. Cada lista (tipo de fundo) vira uma classe; a de renda variável é dividida pelo nome do fundo.
+ETF_LISTAS = (("ETF", None), ("ETF-RF", "Renda fixa"), ("ETF-FII", "Imobiliário"), ("ETF-Cripto", "Cripto"))
+ETF_VERSAO = 1
+ETF_DIAS_CACHE = 7
+ETF_CLASSE_FIXA = {"FIXX": "Renda fixa", "COIN": "Cripto", "XBCI": "Cripto"}   # o nome engana a regra abaixo
+ETF_BM = {"Ações Brasil": "ibov", "Ações internacionais": "sp500brl", "Commodities": "ourobrl", "Câmbio": "dolar",
+          "Cripto": "sp500brl", "Imobiliário": "ifix", "Renda fixa": "cdi"}
+ETFS: dict[str, dict] = {}   # código de 4 caracteres -> {"nome", "classe"}; preenchido por carregar_etfs antes do COTAHIST
+_ETF_MARCAS = {"ISHARES": "iShares", "IT": "It", "NOW": "Now", "NU": "Nu", "QR": "QR", "BB": "BB", "BTG": "BTG", "ETF": "",
+               "B-INDEX": "B-Index", "ORANJEBTC": "OranjeBTC"}
+_ETF_SIGLAS = {"MSCI", "FTSE", "IBOV", "IDIV", "IFIX", "IFNC", "IMAT", "IGCT", "ISE", "ICO2", "IBRX", "SMLL", "NYSE", "LBMA", "DEX", "CME", "CF",
+               "ESG", "BRL", "USD", "US", "CDI", "DI", "LFT", "IPCA", "AUVP", "ITBR", "CSI", "AMC", "PIBB", "IMA-B", "IRF-M", "IRFM", "B3", "BR+", "XT",
+               "TRN", "IS", "AI", "PF", "CE", "P2", "P3", "S1", "V8", "GP", "DAP5", "IDEX", "IAGRO-FFS", "IBRX-50", "IMAB5+", "IMA-B5", "IMA-B5+"}
+_ETF_MINUSC = {"de", "da", "do", "dos", "das", "e", "em", "para", "na", "no", "a"}
+
+
+def _nome_etf(nome_fundo: str | None, pregao: str | None) -> str:
+    """Nome de leitura a partir da denominação do fundo na B3: sem os termos jurídicos, com as siglas preservadas."""
+    t = (nome_fundo or "").strip() or (pregao or "").strip()
+    t = re.sub(r"\s+-\s+.*$", "", t)                                   # "- Investimento no Exterior", "- Resp Limitada"
+    t = re.sub(r"(?i)\bclasse\s+(única\s+|a\s+|de\s+cotas\s+)?d[aeo]\s+(índice.*$|indice.*$)?", " ", t)
+    t = re.sub(r"(?i)\b(fundo de [íi]ndice|responsabilidade limitada|investimento no exterior|investimento sustent[aá]vel)\b.*$", " ", t)
+    t = re.sub(r"(?i)\s+(de|em|da|do)\s*$", "", t.strip())
+    out = []
+    for w in t.replace("®", "").split():
+        u = w.upper()
+        if u in _ETF_MARCAS:
+            w = _ETF_MARCAS[u]
+        elif u in _ETF_SIGLAS or re.search(r"[\d&/+]", u) or (len(u) <= 3 and u.lower() not in _ETF_MINUSC and not re.fullmatch(r"[A-ZÀ-Ú]{3}", u)):
+            w = u
+        elif u.lower() in _ETF_MINUSC and out:
+            w = u.lower()
+        else:
+            w = u[0] + u[1:].lower()
+        if w:
+            out.append(w)
+    return " ".join(out).strip(" -") or (pregao or "").title()
+
+
+def _classe_etf(lista: str, codigo: str, nome_fundo: str | None) -> str:
+    """Classe do ETF: a lista da B3 (renda fixa, FII, cripto) ou, na de renda variável, o que o nome do fundo indica."""
+    if codigo in ETF_CLASSE_FIXA:
+        return ETF_CLASSE_FIXA[codigo]
+    fixa = dict(ETF_LISTAS).get(lista)
+    if fixa:
+        return fixa
+    n = _sem_acento(nome_fundo or "").upper()
+    if re.search(r"\b(OURO|GOLD|PRATA|SILVER|BOI GORDO|MILHO)\b", n):
+        return "Commodities"
+    if re.search(r"\b(DOLAR|CAMBIAL|REALBRL)", n):
+        return "Câmbio"
+    if "INGENIUS" in n:
+        return "Ações internacionais"
+    if re.search(r"BRASIL|BRAZIL|IBOV|BOVESPA|\bB3\b|IBRX|\bIDIV\b|SMLL|SMALL CAPS?\b|TEVA ACOES|\bIFNC\b|\bIMAT\b|\bIGCT\b|\bISE\b|ICO2|PIBB|UTILIDADE PUBLICA|MICRO CAP", n):
+        return "Ações Brasil"
+    if re.search(r"S&P ?500|NASDAQ|MSCI|FTSE|GLOBAL|CHINA|\bUS\b|U\.S\.|RUSSELL|NYSE|BLOOMBERG|MORNINGSTAR|ARGENTINA|WORLD|BLUESTAR|MVIS|SEMICONDUCTOR|OIL SERVICES|RARE EARTH|NEOS|S&P SMALLCAP|BITCOIN|SOLACTIVE", n):
+        return "Ações internacionais"
+    return "Ações Brasil"
+
+
+def _etfs_reserva() -> dict[str, dict]:
+    """Lista gravada no repositório (pipeline/etfs_b3.json): código por classe, sem o nome do fundo."""
+    try:
+        j = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "etfs_b3.json"), encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return {cod: {"nome": None, "classe": classe} for classe, cods in (j.get("classes") or {}).items() for cod in cods.split()}
+
+
+def carregar_etfs(cache_dir: str, hoje: date, avisos: list[str]) -> dict[str, dict]:
+    """ETFs listados na B3 (fundsListedProxy/Search/GetListFunds, uma lista por tipo de fundo). Cache de 7 dias; se a B3 não
+    responder, vale o cache antigo e, sem ele, a lista de reserva do repositório."""
+    arq = os.path.join(cache_dir, f"etfs.v{ETF_VERSAO}.json")
+    velho = _ler_json(arq) if os.path.exists(arq) else None
+    if velho and velho.get("etfs") and (hoje - date.fromisoformat(velho.get("em", "2000-01-01"))).days < ETF_DIAS_CACHE:
+        return velho["etfs"]
+    out: dict[str, dict] = {}
+    try:
+        for lista, _ in ETF_LISTAS:
+            pagina = 1
+            while pagina <= 20:
+                time.sleep(PAUSA_B3)
+                r = _b3_json(B3_FUNDOS_NOVO, "GetListFunds", {"language": "pt-br", "typeFund": lista, "pageNumber": pagina, "pageSize": 120}) or {}
+                res = r.get("results") or []
+                for x in res:
+                    cod = (x.get("acronym") or "").strip().upper()
+                    if re.fullmatch(r"[A-Z0-9]{4}", cod):
+                        out[cod] = {"nome": _nome_etf(x.get("fundName"), x.get("tradingName")), "classe": _classe_etf(lista, cod, x.get("fundName") or x.get("tradingName"))}
+                if pagina >= int((r.get("page") or {}).get("totalPages") or 1) or not res:
+                    break
+                pagina += 1
+        if len(out) < 100:
+            raise RuntimeError(f"só {len(out)} fundos na resposta")
+    except Exception as e:  # noqa: BLE001
+        reserva = (velho or {}).get("etfs") or _etfs_reserva()
+        avisos.append(f"lista de ETFs da B3: {e}; usando a {'do cache' if (velho or {}).get('etfs') else 'de reserva do repositório'} ({len(reserva)} fundos)")
+        return reserva
+    # um ETF novo pode ainda não estar na reserva; um que saiu da lista da B3 deixa de ser tratado como ETF
+    os.makedirs(cache_dir, exist_ok=True)
+    with open(arq, "w", encoding="utf-8") as fh:
+        json.dump({"em": hoje.isoformat(), "etfs": out}, fh, ensure_ascii=False, separators=(",", ":"))
+    return out
+
+
+# --------------------------------------------------------------------------- BDRs de empresas brasileiras e apelidos
+# Empresas brasileiras com sede ou listagem principal no exterior negociam na B3 como BDR: não entregam ITR/DFP à CVM
+# (sem múltiplos calculados aqui), mas ganham nome de leitura, classificação setorial e apelidos de busca.
+# código: (nome, setor, subsetor, segmento, apelidos)
+BDR_BRASIL = {
+    "INBR": ("Inter&Co (Banco Inter)", "Financeiro", "Intermediários Financeiros", "Bancos", "banco inter intermedium bidi inter co"),
+    "ROXO": ("Nu Holdings (Nubank)", "Financeiro", "Intermediários Financeiros", "Bancos", "nubank nu bank roxinho"),
+    "XPBR": ("XP Inc", "Financeiro", "Serviços Financeiros Diversos", "Serviços Financeiros Diversos", "xp investimentos corretora"),
+    "STOC": ("StoneCo", "Financeiro", "Serviços Financeiros Diversos", "Serviços Financeiros Diversos", "stone maquininha ton"),
+    "PAGS": ("PagSeguro (PagBank)", "Financeiro", "Serviços Financeiros Diversos", "Serviços Financeiros Diversos", "pagbank pagseguro uol"),
+    "JBSS": ("JBS N.V.", "Consumo não Cíclico", "Alimentos Processados", "Carnes e Derivados", "jbs friboi seara"),
+    "AURA": ("Aura Minerals", "Materiais Básicos", "Mineração", "Minerais Metálicos", "aura ouro mineracao"),
+    "G2DI": ("G2D Investments", "Financeiro", "Holdings Diversificadas", "Holdings Diversificadas", "g2d gp investments"),
+    "V2TX": ("VTEX", "Tecnologia da Informação", "Programas e Serviços", "Programas e Serviços", "vtex ecommerce"),
+    "A2FY": ("Afya", "Consumo Cíclico", "Diversos", "Serviços Educacionais", "afya medicina educacao"),
+}
+# apelidos de busca das ações mais procuradas pelo nome popular (o nome de pregão nem sempre traz)
+APELIDOS = {
+    "MGLU": "magalu", "ITUB": "itau", "ITSA": "itausa itau", "BBAS": "bb banco do brasil", "BBDC": "bradesco", "SANB": "santander", "BPAC": "btg pactual",
+    "PETR": "petrobras", "VALE": "vale do rio doce", "ABEV": "ambev cerveja", "WEGE": "weg", "B3SA": "b3 bolsa bovespa", "RENT": "localiza",
+    "LREN": "renner lojas", "VIVT": "vivo telefonica", "TIMS": "tim", "AXIA": "eletrobras axia", "ELET": "eletrobras", "SBSP": "sabesp",
+    "NATU": "natura avon", "NTCO": "natura avon", "ASAI": "assai atacadista", "PCAR": "pao de acucar gpa", "RDOR": "rede dor hospital",
+    "HAPV": "hapvida notredame intermedica", "SUZB": "suzano papel celulose", "GGBR": "gerdau", "GOAU": "metalurgica gerdau",
+    "CSNA": "csn siderurgica nacional", "CMIN": "csn mineracao", "USIM": "usiminas", "EMBJ": "embraer", "EMBR": "embraer", "TOTS": "totvs",
+    "RADL": "raia drogasil rd saude drogaria", "VBBR": "vibra br distribuidora postos", "UGPA": "ultrapar ipiranga ultragaz", "CPLE": "copel",
+    "CMIG": "cemig", "EQTL": "equatorial", "ENEV": "eneva", "PRIO": "petrorio petro rio", "BRAV": "brava 3r petroleum enauta", "CSAN": "cosan",
+    "RAIL": "rumo logistica", "MOTV": "motiva ccr", "CCRO": "ccr motiva", "CYRE": "cyrela", "MRVE": "mrv", "CVCB": "cvc viagens",
+    "AZZA": "azzas arezzo soma", "ALPA": "alpargatas havaianas", "YDUQ": "yduqs estacio", "COGN": "cogna kroton", "BBSE": "bb seguridade",
+    "CXSE": "caixa seguridade", "PSSA": "porto seguro", "IRBR": "irb resseguros", "BRAP": "bradespar", "KLBN": "klabin", "BRKM": "braskem",
+    "MBRF": "marfrig brf sadia perdigao", "MRFG": "marfrig", "BRFS": "brf sadia perdigao", "BEEF": "minerva", "SMTO": "sao martinho",
+    "SLCE": "slc agricola", "FLRY": "fleury", "HYPE": "hypera hypermarcas", "MULT": "multiplan shopping", "IGTI": "iguatemi shopping",
+    "ALOS": "allos aliansce sonae shopping", "TAEE": "taesa", "ISAE": "isa energia cteep transmissao paulista", "ENGI": "energisa",
+    "NEOE": "neoenergia", "CPFE": "cpfl", "EGIE": "engie tractebel", "AURE": "auren", "SAPR": "sanepar", "CSMG": "copasa", "POMO": "marcopolo",
+    "RAPT": "randon randoncorp", "VAMO": "vamos", "MOVI": "movida", "SIMH": "simpar", "STBP": "santos brasil", "GMAT": "grupo mateus",
+    "LWSA": "locaweb", "CASH": "meliuz", "SMFT": "smart fit smartfit academia", "TEND": "tenda", "DIRR": "direcional", "CURY": "cury",
+    "ONCO": "oncoclinicas", "ODPV": "odontoprev", "QUAL": "qualicorp", "CEAB": "c&a cea", "GUAR": "guararapes riachuelo", "VIVA": "vivara",
+    "SOMA": "grupo soma", "PETZ": "petz", "AMER": "americanas", "BHIA": "casas bahia via varejo", "CRFB": "carrefour atacadao",
+    "AZUL": "azul linhas aereas", "GOLL": "gol linhas aereas", "ECOR": "ecorodovias", "ELMD": "eletromidia", "TTEN": "3tentos tres tentos",
+    "RECV": "petroreconcavo", "ORVR": "orizon", "AMBP": "ambipar", "INTB": "intelbras", "POSI": "positivo", "BMOB": "bemobi",
+    "BRSR": "banrisul", "ABCB": "abc brasil banco", "BMGB": "bmg banco", "BPAN": "banco pan", "BAZA": "banco da amazonia basa",
+    "BNBR": "banco do nordeste bnb", "PINE": "pine banco", "BRBI": "br partners", "WIZC": "wiz", "CIEL": "cielo",
+}
+
 log = fx.log
 
 
@@ -212,6 +361,8 @@ def _ler_cotahist(raw: bytes, por_ticker: dict, pregoes: set, apenas: set | None
                     tipo = "bdr"   # desde out/2022: 34 = BDR não patrocinado, 35 = patrocinado (DR1/DR2/DR3), 36 = BDR de ETF; antes vinham em lote padrão (02)
                 elif codbdi == "12" and esp.startswith("CI"):
                     tipo = "fii"   # cotas de fundos imobiliários (e fiagros) em lote padrão
+                elif codbdi == "14" and esp.startswith("CI") and ticker[:4] in ETFS and ticker[4:] == "11":
+                    tipo = "etf"   # o BDI 14 também traz FI-Infra, Fiagro e FIP: só entra o que está na lista de ETFs da B3
                 else:
                     continue
                 if not re.fullmatch(r"[A-Z0-9]{4}\d{1,2}", ticker):
@@ -225,6 +376,9 @@ def _ler_cotahist(raw: bytes, por_ticker: dict, pregoes: set, apenas: set | None
                     ult = int(linha[108:121]) / 100.0 / fat
                     vol = int(linha[170:188]) / 100.0
                     neg = int(linha[147:152])
+                    abe = int(linha[56:69]) / 100.0 / fat    # PREABE, PREMAX e PREMIN: abertura, máxima e mínima do pregão
+                    mxp = int(linha[69:82]) / 100.0 / fat
+                    mnp = int(linha[82:95]) / 100.0 / fat
                 except ValueError:
                     continue
                 if ult <= 0 or neg <= 0:
@@ -234,7 +388,7 @@ def _ler_cotahist(raw: bytes, por_ticker: dict, pregoes: set, apenas: set | None
                 if p is None:
                     p = por_ticker[ticker] = {"ticker": ticker, "nome": linha[27:39].strip(), "especi": esp, "tipo": tipo,
                                               "isin": linha[230:242].strip(), "dias": {}}
-                p["dias"][dia] = (ult, vol)
+                p["dias"][dia] = (ult, vol, abe, mxp, mnp)
                 isin = linha[230:242].strip()
                 if isin:
                     p["isin"] = isin
@@ -292,13 +446,48 @@ def universo(hoje: date, cache: str, avisos: list[str]) -> tuple[list[dict], dic
     return out, info, por_ticker
 
 
+OHLC_ANOS = 5                                  # anos de cotações diárias completas publicadas por ação
+OHLC: dict[str, dict[str, tuple]] = {}         # ticker -> {dia: (fechamento, volume, abertura, máxima, mínima)}, sem ajuste
+
+
+def doc_ohlc(dias: dict[str, tuple] | None, serie: dict[str, float], qp: dict[str, float]) -> dict | None:
+    """Documento compacto de data/ohlc/TICKER.json: d0 (primeiro dia), t (dias corridos desde d0) e as listas o, h, l, c
+    (preços na base de ações de hoje, pelo mesmo fator de desdobramentos da série de preço) e v (volume financeiro do dia,
+    em milhares de reais). Pregão com abertura, máxima ou mínima zeradas no arquivo usa o fechamento."""
+    if not dias:
+        return None
+    ds = sorted(d for d in dias if d in qp and serie.get(d))
+    if len(ds) < 30:
+        return None
+    d0 = date.fromisoformat(ds[0])
+    out: dict = {"d0": ds[0], "t": [], "o": [], "h": [], "l": [], "c": [], "v": []}
+    for d in ds:
+        ult, vol, abe, mxp, mnp = dias[d][:5]
+        f = qp[d] / serie[d]
+        c = ult * f
+        o = (abe if abe > 0 else ult) * f
+        h = max((mxp if mxp > 0 else ult) * f, o, c)
+        lo = min((mnp if mnp > 0 else ult) * f, o, c)
+        casas = 2 if c >= 1 else 4
+        out["t"].append((date.fromisoformat(d) - d0).days)
+        out["o"].append(round(o, casas)); out["h"].append(round(h, casas)); out["l"].append(round(lo, casas)); out["c"].append(round(c, casas))
+        out["v"].append(int(round(vol / 1000.0)))
+    return out
+
+
 def historico(papeis: list[dict], anos: list[int], hoje: date, cache: str, atual: dict, avisos: list[str]) -> dict[str, dict[str, float]]:
     """Fechamentos diários (sem ajuste) de cada papel do universo em todos os anos pedidos."""
     apenas = {p["ticker"] for p in papeis}
     series: dict[str, dict[str, float]] = {tk: {} for tk in apenas}
+    # pregão completo (abertura, máxima, mínima, fechamento, volume) das ações, para a análise gráfica: últimos OHLC_ANOS anos
+    OHLC.clear()
+    com_ohlc = {p["ticker"] for p in papeis if p["tipo"] == "acao"}
+    corte = f"{hoje.year - OHLC_ANOS:04d}-{hoje.month:02d}-01"
+    guarda = lambda tk, dias: OHLC.setdefault(tk, {}).update({d: v for d, v in dias.items() if d >= corte and len(v) >= 5}) if tk in com_ohlc else None  # noqa: E731
     for tk in apenas:
         if tk in atual:
             series[tk].update({d: v[0] for d, v in atual[tk]["dias"].items()})
+            guarda(tk, atual[tk]["dias"])
     for ano in anos:
         if ano >= hoje.year:
             continue
@@ -310,6 +499,8 @@ def historico(papeis: list[dict], anos: list[int], hoje: date, cache: str, atual
             continue
         for tk, p in por_ticker.items():
             series[tk].update({d: v[0] for d, v in p["dias"].items()})
+            if ano >= hoje.year - OHLC_ANOS:
+                guarda(tk, p["dias"])
         log(f"  COTAHIST {ano}: {len(por_ticker)} papéis do universo")
     return series
 
@@ -693,12 +884,35 @@ def ajustar(serie: dict[str, float], splits: list[tuple[str, float]], proventos:
 
 # --------------------------------------------------------------------------- montagem
 
+# nome de pregão abreviado demais no COTAHIST (12 caracteres), por código do emissor
+NOMES = {
+    "ITUB": "Itaú Unibanco", "ABEV": "Ambev", "BPAC": "BTG Pactual", "ITSA": "Itaúsa", "VIVT": "Telefônica Brasil (Vivo)", "SANB": "Santander Brasil",
+    "BBAS": "Banco do Brasil", "BBSE": "BB Seguridade", "CXSE": "Caixa Seguridade", "PRIO": "PRIO", "CPFE": "CPFL Energia", "RADL": "Raia Drogasil",
+    "CMIN": "CSN Mineração", "CSNA": "CSN", "ISAE": "ISA Energia", "GOAU": "Metalúrgica Gerdau", "EQPA": "Equatorial Pará", "BNBR": "Banco do Nordeste",
+    "TFCO": "Track & Field", "CYRE": "Cyrela", "SLCE": "SLC Agrícola", "MGLU": "Magazine Luiza", "JHSF": "JHSF", "BMEB": "Banco Mercantil", "TTEN": "3tentos",
+    "ENMT": "Energisa Mato Grosso", "MDIA": "M. Dias Branco", "SMTO": "São Martinho", "IRBR": "IRB Re", "HBSA": "Hidrovias do Brasil", "BAZA": "Banco da Amazônia",
+    "BMGB": "Banco BMG", "YDUQ": "Yduqs", "RECV": "PetroReconcavo", "CEAB": "C&A", "VTRU": "Vitru", "LWSA": "LWSA", "LOGG": "Log Commercial Properties",
+    "MYPK": "Iochpe-Maxion", "SEER": "Ser Educacional", "CSED": "Cruzeiro do Sul Educacional", "ANIM": "Ânima", "SBFG": "Grupo SBF", "PLPL": "Plano & Plano",
+    "WIZC": "Wiz", "BSLI": "BRB", "LAND": "Terra Santa", "JALL": "Jalles Machado", "AZEV": "Azevedo & Travassos", "SCAR": "São Carlos", "CSUD": "CSU Digital",
+    "POSI": "Positivo Tecnologia", "BRAV": "Brava Energia", "OBTC": "OranjeBTC", "ABCB": "ABC Brasil", "GEPA": "Rio Paranapanema Energia", "COGN": "Cogna",
+    "TELB": "Telebras", "EMAE": "EMAE", "PNVL": "Panvel (Dimed)", "BRKM": "Braskem", "ELET": "Eletrobras", "NTCO": "Natura", "BRFS": "BRF", "CRFB": "Carrefour Brasil",
+    "PCAR": "GPA (Pão de Açúcar)", "GOLL": "Gol", "CVCB": "CVC", "PETZ": "Petz", "SOMA": "Grupo Soma", "ARZZ": "Arezzo", "LJQQ": "Quero-Quero", "MRVE": "MRV",
+    "SAPR": "Sanepar", "CSMG": "Copasa", "CMIG": "Cemig", "CPLE": "Copel", "USIM": "Usiminas", "BRSR": "Banrisul", "BEES": "Banestes", "BGIP": "Banese",
+}
+
+
+def _limpa_nome(base: str) -> str:
+    """Tira a forma societária do fim do nome de pregão (S/A, S.A., Sa) e põe em maiúsculas as siglas de até três letras."""
+    base = re.sub(r"\s+(S\s?/\s?A\.?|S\.A\.?|S\.?A)$", "", base.strip(), flags=re.I).strip(" -.")
+    return base.upper() if re.fullmatch(r"[A-Za-z0-9]{2,3}", base) else base
+
+
 def _nome_bonito(nomres: str, especi: str, longo: str | None) -> str:
     base = (longo or "").strip()
     if base:
         base = re.sub(r"\s+(S\.?A\.?|SA|LTDA\.?|INC\.?|CORP\.?|PLC|N\.?V\.?)$", "", base, flags=re.I).strip(" -.")
     if not base:
-        base = nomres.title().replace("Sa ", "SA ").strip()
+        base = _limpa_nome(nomres.title().replace("Sa ", "SA "))
     base = re.sub(r"\b([DL]) (Or|Oreal|Agua)\b", r"\1'\2", base)   # Rede D'Or, L'Oreal (o COTAHIST não tem apóstrofo)
     suf = {"ON": "ON", "PN": "PN", "PNA": "PNA", "PNB": "PNB", "PNC": "PNC", "PND": "PND", "UNT": "UNT"}.get(especi, "")
     if especi.startswith("CI") and not re.search(r"\bFII\b|imobili", base, re.I):
@@ -707,14 +921,17 @@ def _nome_bonito(nomres: str, especi: str, longo: str | None) -> str:
 
 
 def carregar_acoes(datas: list[date], hoje: date, offline: str | None, cache: str, avisos: list[str]) -> tuple[list[dict], dict]:
-    """Devolve (papéis, info). Cada papel: ticker, nome, tipo (acao|bdr|fii), especi, bm, liq, preco, fonte, ajuste,
+    """Devolve (papéis, info). Cada papel: ticker, nome, tipo (acao|bdr|fii|etf), especi, bm, liq, preco, fonte, ajuste,
     q e qp (np.array no calendário: com e sem proventos reinvestidos)."""
     if offline:
         out = _sinteticas(datas)
         _fundamentos_sinteticos(out, hoje, datas)
-        return out, {"pregoes": len(datas), "ultimo_pregao": datas[-1].isoformat(), "papeis_no_arquivo": 13, "fonte": "sintético"}
+        return out, {"pregoes": len(datas), "ultimo_pregao": datas[-1].isoformat(), "papeis_no_arquivo": len(out), "fonte": "sintético"}
     pasta = os.path.join(cache, "acoes")
     os.makedirs(pasta, exist_ok=True)
+    ETFS.clear()
+    ETFS.update(carregar_etfs(pasta, hoje, avisos))
+    log(f"  ETFs: {len(ETFS)} fundos na lista da B3")
     papeis, info, atual = universo(hoje, cache, avisos)
     log(f"  COTAHIST: {info['papeis_no_arquivo']} papéis no arquivo, {len(papeis)} com liquidez (último pregão {info['ultimo_pregao']})")
     anos = list(range(datas[0].year, hoje.year + 1))
@@ -746,6 +963,8 @@ def carregar_acoes(datas: list[date], hoje: date, offline: str | None, cache: st
         ajuste = "completo"
         cod = p["ticker"][:4]
         setor = subsetor = seg = None
+        nome_etf = None
+        br = BDR_BRASIL.get(cod) if p["tipo"] == "bdr" else None
         if p["tipo"] == "acao":
             if cod not in emissores:
                 time.sleep(PAUSA_B3)
@@ -804,17 +1023,29 @@ def carregar_acoes(datas: list[date], hoje: date, offline: str | None, cache: st
             setor, fonte_seg = _segmento_fii(ev.get("seg"), (sc or {}).get("seg"), (sc or {}).get("nome") or p["nome"], (sc or {}).get("comp"))
             if setor:
                 seg_fontes[fonte_seg] = seg_fontes.get(fonte_seg, 0) + 1
+        elif p["tipo"] == "etf":
+            # a maioria dos ETFs reinveste os proventos na própria cota; dos que distribuem não há fonte aberta
+            splits = _detectar_splits(serie)
+            ajuste = "etf"
+            info_etf = ETFS.get(cod) or {}
+            setor, nome_etf = info_etf.get("classe"), info_etf.get("nome")
         else:  # BDR: sem fonte aberta de proventos
             splits = _detectar_splits(serie)
             ajuste = "sem proventos"
+            if br:
+                setor, subsetor, seg = br[1], br[2], br[3]
         qp_d, q_d, inf = ajustar(serie, splits, proventos, dy)
+        dy12 = _dy12_acao(serie, qp_d, proventos, hoje) if p["tipo"] == "acao" and ajuste == "completo" else None
+        ohlc = doc_ohlc(OHLC.pop(p["ticker"], None), serie, qp_d) if p["tipo"] == "acao" else None
         q = fx.alinhar(q_d, datas)
         if np.isnan(q).all():
             continue
         out.append({**{k2: v for k2, v in p.items() if k2 not in ("isin", "_vp")}, "nome_longo": None, "fonte": "B3 COTAHIST",
-                    "nome": _nome_bonito(p["nome"], p["especi"], None), "ajuste": ajuste, "estreia": min(serie),
+                    "nome": br[0] if br else (nome_etf or p["nome"].title()) if p["tipo"] == "etf" else _nome_bonito(p["nome"], p["especi"], NOMES.get(cod) if p["tipo"] == "acao" else None),
+                    "ajuste": ajuste, "estreia": min(serie), "dy12": dy12, "ohlc": ohlc,
+                    "ap": (br[4] if br else APELIDOS.get(cod) if p["tipo"] == "acao" else None), "br": 1 if br else 0,
                     "n_splits": inf.get("splits", 0), "n_proventos": inf.get("proventos", 0),
-                    "bm": "sp500brl" if p["tipo"] == "bdr" else "ifix" if p["tipo"] == "fii" else "ibov",
+                    "bm": ("ibov" if br else "sp500brl") if p["tipo"] == "bdr" else "ifix" if p["tipo"] == "fii" else ETF_BM.get(setor, "ibov") if p["tipo"] == "etf" else "ibov",
                     "setor": setor, "subsetor": subsetor, "seg": seg,
                     "q": q, "qp": fx.alinhar(qp_d, datas), "fund": _fund_fii(dy, p.get("_vp"), p["preco"], hoje) if p["tipo"] == "fii" else {}})
         n_ok += 1
@@ -833,6 +1064,25 @@ def carregar_acoes(datas: list[date], hoje: date, offline: str | None, cache: st
         avisos.append(f"fundamentos (CVM): {e}")
     info["fonte"] = "B3 COTAHIST + eventos B3 + CVM (FII, ITR/DFP)"
     return out, info
+
+
+def _dy12_acao(serie: dict[str, float], qp: dict[str, float], proventos: list, hoje: date) -> float | None:
+    """Dividend yield de 12 meses de uma ação: proventos em dinheiro com data com nos últimos 12 meses (na base de ações de
+    hoje, pelo mesmo ajuste de desdobramentos da série) ÷ último preço. Sem proventos no período: 0."""
+    dias = sorted(serie)
+    if not dias:
+        return None
+    lim = date(hoje.year - 1, hoje.month, min(hoje.day, 28)).isoformat()
+    tot = 0.0
+    for data_com, valor, _ in proventos:
+        if not data_com or data_com <= lim or data_com > dias[-1] or not valor or valor <= 0:
+            continue
+        i = bisect.bisect_right(dias, data_com) - 1
+        if i < 0 or serie[dias[i]] <= 0:
+            continue
+        tot += valor * qp[dias[i]] / serie[dias[i]]
+    ult = qp[dias[-1]]
+    return round(tot / ult, 4) if ult > 0 and tot / ult < 1.0 else None
 
 
 def _fund_fii(dy: dict | None, vp: dict | None, preco: float | None, hoje: date) -> dict:
@@ -888,23 +1138,26 @@ def _historico_multiplos(lista: list[dict], f: dict | None, ind: dict, acoes_n: 
     ref = datas[-1]
     lag = (ref - date.fromisoformat(f["dt"])).days
     publ = [date.fromisoformat(x) + timedelta(days=lag - 2) for x in s["datas"]]   # 2 dias de folga (anos bissextos)
-    idx, pvp, eve, quando = [], [], [], []
+    idx, pvp, eve, pls, quando = [], [], [], [], []
     for m in range(MESES_HIST, -1, -1):
         t = _meses_antes(ref, m) if m else ref
         i = len(datas) - 1 if m == 0 else bisect.bisect_right(datas, t) - 1
         if i < 0:
-            idx.append(None); pvp.append(None); eve.append(None); quando.append(t.isoformat())
+            idx.append(None); pvp.append(None); eve.append(None); pls.append(None); quando.append(t.isoformat())
             continue
         idx.append(i)
         quando.append(datas[i].isoformat())
         if m == 0:
-            pvp.append(ind.get("pvpa")); eve.append(ind.get("ev_ebitda"))
+            pvp.append(ind.get("pvpa")); eve.append(ind.get("ev_ebitda")); pls.append(ind.get("p_l"))
             continue
         pr = lambda p: None if p is None or np.isnan(p["qp"][i]) else float(p["qp"][i])  # noqa: E731
         mcap = _valor_mercado(pr(on), pr(pn), *acoes_n)
         j = bisect.bisect_right(publ, datas[i]) - 1
         pl = s["pl"][j] if j >= 0 else None
         pvp.append(round(mcap / pl, 2) if mcap and pl and pl > 0 else None)
+        lq = s["lucro"][j - 3:j + 1] if j >= 3 else []
+        lq12 = sum(lq) if len(lq) == 4 and all(x is not None for x in lq) else None
+        pls.append(round(mcap / lq12, 2) if mcap and lq12 and lq12 > 0 else None)
         eb = s["ebitda"][j - 3:j + 1] if j >= 3 else []
         eb12 = sum(eb) if len(eb) == 4 and all(x is not None for x in eb) else None
         div, cx = (s["divida"][j], s["caixa"][j]) if j >= 0 else (None, None)
@@ -912,7 +1165,7 @@ def _historico_multiplos(lista: list[dict], f: dict | None, ind: dict, acoes_n: 
             eve.append(round((mcap + div - (cx or 0.0)) / eb12, 2))
         else:
             eve.append(None)
-    return {"datas": quando, "pvp": pvp, "ev_ebitda": eve, "_idx": idx}
+    return {"datas": quando, "pvp": pvp, "ev_ebitda": eve, "pl": pls, "_idx": idx}
 
 
 def aplicar_fundamentos(papeis: list[dict], emissores: dict[str, dict | None], hoje: date, cache: str, avisos: list[str], offline: bool = False,
@@ -973,7 +1226,9 @@ def _sinteticas(datas: list[date]) -> list[dict]:
             ("MGLU3", "Magazine Luiza ON", "ON", "acao", -0.30, 0.65, 8.0), ("PRIO3", "Prio ON", "ON", "acao", 0.25, 0.35, 42.0),
             ("AAPL34", "Apple", "DRN", "bdr", 0.20, 0.25, 85.0), ("MSFT34", "Microsoft", "DRN", "bdr", 0.24, 0.24, 110.0),
             ("NVDC34", "NVIDIA", "DRN", "bdr", 0.60, 0.50, 30.0), ("HGLG11", "CSHG Logística FII", "CI", "fii", 0.11, 0.12, 160.0),
-            ("KNCR11", "Kinea Rendimentos FII", "CI", "fii", 0.13, 0.05, 102.0)]
+            ("KNCR11", "Kinea Rendimentos FII", "CI", "fii", 0.13, 0.05, 102.0),
+            ("BOVA11", "iShares Ibovespa", "CI", "etf", 0.12, 0.20, 128.0), ("IVVB11", "iShares S&P 500", "CI", "etf", 0.19, 0.18, 410.0),
+            ("IMAB11", "It Now IMA-B", "CI", "etf", 0.10, 0.06, 98.0), ("INBR32", "Inter&Co (Banco Inter)", "DRN", "bdr", 0.21, 0.40, 33.0)]
     out = []
     for i, (tk, nome, esp, tipo, drift, vol, p0) in enumerate(base):
         ds = datas if i != 7 else datas[len(datas) // 2:]  # um papel com estreia recente
@@ -992,12 +1247,26 @@ def _sinteticas(datas: list[date]) -> list[dict]:
                    "WEGE3": ("Bens Industriais", "Máquinas e Equipamentos", "Motores, Compressores e Outros"), "BBDC4": ("Financeiro", "Intermediários Financeiros", "Bancos"),
                    "TAEE11": ("Utilidade Pública", "Energia Elétrica", "Energia Elétrica"), "MGLU3": ("Consumo Cíclico", "Comércio", "Eletrodomésticos"),
                    "PRIO3": ("Petróleo, Gás e Biocombustíveis", "Petróleo, Gás e Biocombustíveis", "Exploração, Refino e Distribuição"),
-                   "HGLG11": ("Logística", None, None), "KNCR11": ("Recebíveis (papel)", None, None)}
+                   "HGLG11": ("Logística", None, None), "KNCR11": ("Recebíveis (papel)", None, None),
+                   "BOVA11": ("Ações Brasil", None, None), "IVVB11": ("Ações internacionais", None, None), "IMAB11": ("Renda fixa", None, None),
+                   "INBR32": BDR_BRASIL["INBR"][1:4]}
         st = setores.get(tk, (None, None, None))
-        out.append({"ticker": tk, "nome": nome, "nome_longo": nome, "especi": esp, "tipo": tipo, "bm": "sp500brl" if tipo == "bdr" else "ifix" if tipo == "fii" else "ibov",
+        br = BDR_BRASIL.get(tk[:4]) if tipo == "bdr" else None
+        ohlc = None
+        if tipo == "acao":
+            dd = sorted(precos)[-750:]
+            bruto = {}
+            for k, d in enumerate(dd):
+                c = precos[d]
+                a = precos[dd[k - 1]] if k else c
+                bruto[d] = (c, 1e6 * (20 + (k * 7 + i * 13) % 30), a, max(a, c) * (1 + 0.004 * (1 + k % 3)), min(a, c) * (1 - 0.004 * (1 + (k + 1) % 3)))
+            ohlc = doc_ohlc(bruto, precos, precos)
+        out.append({"ticker": tk, "nome": nome, "nome_longo": nome, "especi": esp, "tipo": tipo, "ohlc": ohlc,
+                    "bm": ("ibov" if br else "sp500brl") if tipo == "bdr" else "ifix" if tipo == "fii" else ETF_BM.get(st[0], "ibov") if tipo == "etf" else "ibov",
+                    "dy12": 0.06 if tipo == "acao" else None, "ap": br[4] if br else APELIDOS.get(tk[:4]) if tipo == "acao" else None, "br": 1 if br else 0,
                     "setor": st[0], "subsetor": st[1], "seg": st[2],
                     "liq": float(5e8 / (i + 1)), "preco": serie[max(serie)], "ultimo": max(serie), "sessoes": len(ds), "possiveis": len(ds),
-                    "estreia": min(serie), "fonte": "sintético", "ajuste": "completo" if tipo != "bdr" else "sem proventos", "n_splits": 0, "n_proventos": 0,
+                    "estreia": min(serie), "fonte": "sintético", "ajuste": "etf" if tipo == "etf" else "completo" if tipo != "bdr" else "sem proventos", "n_splits": 0, "n_proventos": 0,
                     "q": fx.alinhar(serie, datas), "qp": fx.alinhar(precos, datas)})
     return out
 

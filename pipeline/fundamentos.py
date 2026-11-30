@@ -44,8 +44,10 @@ DIAS_CACHE_CORRENTE = 1     # o extrato do ano corrente é renovado a cada execu
                             # de resultados precisa do ITR entregue na véspera); o do ano anterior também, até abril (a DFP do
                             # ano anterior chega até o fim de março). Conta pela data do arquivo, não por 24 horas corridas
 DIAS_CACHE_FECHADO = 90     # anos fechados: a CVM regera os ZIPs antigos com reapresentações; um refresh por trimestre basta
-EXTRATO_VERSAO = 4          # formato do extrato em cache; muda quando a leitura das contas muda (2 = contas confirmadas pelo nome;
-                            # 3 = lucro, ativo total e a data de recebimento de cada documento; 4 = PL dos não controladores)
+EXTRATO_VERSAO = 5          # formato do extrato em cache; muda quando a leitura das contas muda (2 = contas confirmadas pelo nome;
+                            # 3 = lucro, ativo total e a data de recebimento de cada documento; 4 = PL dos não controladores;
+                            # 5 = contas da área de valuation: custo, resultado bruto, despesas operacionais, resultado financeiro,
+                            # ativo e passivo circulantes)
 TRIMESTRES_SERIE = 17       # trimestres na série do post de resultados: 13 nas barras (36 meses) + 4 para a variação de 12 meses
                             # da primeira barra e para o acumulado de 12 meses 36 meses antes
 # (campo, código da conta, começo do nome normalizado): o nome confirma a conta, porque bancos e seguradoras usam outro
@@ -57,11 +59,16 @@ TRIMESTRES_SERIE = 17       # trimestres na série do post de resultados: 13 nas
 CONTAS = {
     "BPP": [("pl", re.compile(r"^2\.\d\d$"), ("patrimonio liquido",)), ("div_c", "2.01.04", ("emprestimos",)), ("div_nc", "2.02.01", ("emprestimos",)),
             # dentro do PL consolidado (2.03 nas empresas; 2.07 ou 2.08 em bancos e seguradoras), a parte dos não controladores
-            ("pl_nc", re.compile(r"^2\.0[3-9]\.\d\d$"), ("participacao", "acionistas nao controladores", "nao controladores"), (), ("nao controlador",))],
-    "BPA": [("ativo", "1", ("ativo total",)), ("caixa", "1.01.01", ("caixa", "disponib")), ("aplic", "1.01.02", ("aplicac",))],
+            ("pl_nc", re.compile(r"^2\.0[3-9]\.\d\d$"), ("participacao", "acionistas nao controladores", "nao controladores"), (), ("nao controlador",)),
+            ("pass_c", "2.01", ("passivo circulante",))],
+    "BPA": [("ativo", "1", ("ativo total",)), ("caixa", "1.01.01", ("caixa", "disponib")), ("aplic", "1.01.02", ("aplicac",)),
+            ("ativo_c", "1.01", ("ativo circulante",))],
     "DRE": [("receita", "3.01", None), ("ebit", "3.05", ("resultado antes do resultado financeiro",)),
             ("lucro", re.compile(r"^3\.\d\d$"), ("lucro", "prejuizo", "resultado liquido"), ("continuad", "antes", "por acao"), ("periodo", "exercicio")),
-            ("lucro_c", re.compile(r"^3\.\d\d\.\d\d$"), ("atribuido",), ("nao controlador",), ("controlador",))],
+            ("lucro_c", re.compile(r"^3\.\d\d\.\d\d$"), ("atribuido",), ("nao controlador",), ("controlador",)),
+            # linhas da DRE das empresas para a área de valuation (o nome confirma: bancos e seguradoras usam outro plano)
+            ("custo", "3.02", ("custo",)), ("bruto", "3.03", ("resultado bruto",)),
+            ("desp_op", "3.04", ("despesas/receitas operacionais",)), ("res_fin", "3.06", ("resultado financeiro",))],
     "DVA": [("da", "7.04.01", ("deprecia",))],
 }
 FIN_RECEITA = ("intermedia", "segur", "premio")   # DRE 3.01 de bancos e seguradoras
@@ -351,11 +358,16 @@ def _lucro_trimestre(d: dict, t: str, tp: str, lc: str):
     return _no_trimestre(d, t, tp, "lucro")
 
 
+SERIE_EXTRA = ("custo", "bruto", "desp_op", "ebit", "da", "res_fin", "ativo_c", "pass_c", "pl_total")
+
+
 def _serie(d: dict, fim: str, e_fin: bool, lc: str) -> dict:
     """Série dos TRIMESTRES_SERIE trimestres até `fim`: receita, EBITDA e lucro do trimestre; PL, dívida bruta e ativo
     total no fim do trimestre. Bancos e seguradoras sem receita, EBITDA e dívida (planos de contas diferentes)."""
     datas = _datas_trimestres(fim, TRIMESTRES_SERIE + 1)   # +1: o trimestre anterior ao primeiro, para a diferença
     s: dict = {"datas": datas[1:], "receita": [], "ebitda": [], "lucro": [], "pl": [], "divida": [], "caixa": [], "ativo": []}
+    for c in SERIE_EXTRA:
+        s[c] = []
     for tp, t in zip(datas[:-1], datas[1:]):
         eb, da = _no_trimestre(d, t, tp, "ebit"), _no_trimestre(d, t, tp, "da")
         lq = _lucro_trimestre(d, t, tp, lc)
@@ -370,6 +382,14 @@ def _serie(d: dict, fim: str, e_fin: bool, lc: str) -> dict:
         cx, ap = _val(d, t, "caixa"), _val(d, t, "aplic")
         s["caixa"].append(None if e_fin or pl is None else (cx or 0.0) + (ap or 0.0))
         s["ativo"].append(_val(d, t, "ativo"))
+        # linhas da área de valuation: fluxo do trimestre (custo, bruto, despesas, EBIT, D&A, resultado financeiro) e saldos
+        for c in ("custo", "bruto", "desp_op", "res_fin"):
+            s[c].append(None if e_fin else _no_trimestre(d, t, tp, c))
+        s["ebit"].append(None if e_fin else eb)
+        s["da"].append(None if e_fin or da is None else abs(da))
+        s["ativo_c"].append(None if e_fin else _val(d, t, "ativo_c"))
+        s["pass_c"].append(None if e_fin else _val(d, t, "pass_c"))
+        s["pl_total"].append(_val(d, t, "pl"))
     return s
 
 
@@ -417,9 +437,16 @@ def calcular(dados_cvm: dict, fin: dict, hoje: date, receb: dict | None = None) 
         lucro12 = _ltm(d, fim, lc)
         if lucro12 is None and lc != "lucro":
             lucro12 = _ltm(d, fim, "lucro")
+        lc_g = lc if _ltm(d, fim, lc) is not None else "lucro"   # a mesma conta do lucro12 nas datas comparadas
+        g_luc = [_cresc(lucro12, _ltm(d, _ano_antes(fim, anos), lc_g)) for anos in (1, 2, 3)]
         out[cvm] = {"dt": fim, "pl": pl, "divida": None if e_fin else divida, "caixa": None if e_fin else caixa,
                     "receita": None if e_fin else rec, "ebitda": ebitda, "g_pl": g_pl, "g_rec": g_rec, "g_ebitda": g_ebitda, "fin": e_fin,
                     "lucro12": lucro12, "lucro_base": "controladores" if lc == "lucro_c" else "consolidado",
+                    # área de valuation: acumulados de 12 meses e saldos do último trimestre
+                    "g_luc": g_luc, "ebit12": None if e_fin else ebit, "bruto12": None if e_fin else _ltm(d, fim, "bruto"),
+                    "res_fin12": None if e_fin else _ltm(d, fim, "res_fin"), "lucro_tot12": _ltm(d, fim, "lucro"),
+                    "ativo": _val(d, fim, "ativo"), "pl_total": _val(d, fim, "pl"),
+                    "ativo_c": None if e_fin else _val(d, fim, "ativo_c"), "pass_c": None if e_fin else _val(d, fim, "pass_c"),
                     "serie": _serie(d, fim, e_fin, lc), "entrega": (receb or {}).get(f"{cvm}:{fim}"),
                     # conta 3.01 do trimestre, também para bancos e seguradoras (a série deles não mostra receita):
                     # é o critério da publicação automática no Instagram (receita do trimestre acima de R$ 500 mi)
@@ -470,6 +497,8 @@ def _serie_sintetica(k: int, pl: float, e_fin: bool, fim: str) -> dict:
     prejuízo para lucro (exercita o n.m. do post)."""
     n = TRIMESTRES_SERIE
     s: dict = {"datas": _datas_trimestres(fim, n), "receita": [], "ebitda": [], "lucro": [], "pl": [], "divida": [], "caixa": [], "ativo": []}
+    for c in SERIE_EXTRA:
+        s[c] = []
     for j in range(n):
         f = (1 + 0.02 * (1 + k % 3)) ** (j - (n - 1))
         saz = 1 + 0.04 * ((j % 4) - 1.5) / 1.5
@@ -480,6 +509,16 @@ def _serie_sintetica(k: int, pl: float, e_fin: bool, fim: str) -> dict:
         s["divida"].append(None if e_fin else 0.6 * pl * (1 - 0.01 * (n - 1 - j)))
         s["caixa"].append(None if e_fin else 0.25 * pl)
         s["ativo"].append(3.2 * pl * f ** 0.4)
+        rq = None if e_fin else 1.8 * pl / 4 * f * saz
+        s["custo"].append(None if e_fin else -0.62 * rq)
+        s["bruto"].append(None if e_fin else 0.38 * rq)
+        s["desp_op"].append(None if e_fin else -0.22 * rq)
+        s["ebit"].append(None if e_fin else 0.16 * rq)
+        s["da"].append(None if e_fin else 0.035 * rq)
+        s["res_fin"].append(None if e_fin else -0.03 * rq)
+        s["ativo_c"].append(None if e_fin else 1.1 * pl * f ** 0.4)
+        s["pass_c"].append(None if e_fin else 0.7 * pl * f ** 0.4)
+        s["pl_total"].append(pl * f ** 0.5 * 1.03)
     return s
 
 
@@ -497,7 +536,11 @@ def sintetico(cvms: set[int], hoje: date) -> dict[int, dict]:
                     "g_pl": [round(0.08 + 0.01 * k, 4), round(0.17 + 0.02 * k, 4), round(0.26 + 0.03 * k, 4)],
                     "g_rec": [None] * 3 if e_fin else [round(0.05 + 0.02 * k, 4), round(0.12 + 0.03 * k, 4), round(0.20 + 0.04 * k, 4)],
                     "g_ebitda": [None] * 3 if e_fin else [round(-0.04 + 0.03 * k, 4), round(0.09 + 0.02 * k, 4), round(0.15 + 0.05 * k, 4)], "fin": e_fin,
-                    "lucro12": sum(s["lucro"][-4:]), "lucro_base": "controladores", "serie": s, "entrega": [ent, ent, 1, "ITR"]}
+                    "lucro12": sum(s["lucro"][-4:]), "lucro_base": "controladores", "serie": s, "entrega": [ent, ent, 1, "ITR"],
+                    "g_luc": [round(0.06 + 0.015 * k, 4), round(0.14 + 0.02 * k, 4), None],
+                    "ebit12": None if e_fin else sum(s["ebit"][-4:]), "bruto12": None if e_fin else sum(s["bruto"][-4:]),
+                    "res_fin12": None if e_fin else sum(s["res_fin"][-4:]), "lucro_tot12": sum(s["lucro"][-4:]) * 1.02,
+                    "ativo": s["ativo"][-1], "pl_total": s["pl_total"][-1], "ativo_c": s["ativo_c"][-1], "pass_c": s["pass_c"][-1]}
     return out
 
 
@@ -512,9 +555,71 @@ def indicadores(f: dict | None, mcap: float | None) -> dict:
     ev_ebitda = round(ev / eb, 2) if ev is not None and eb and eb > 0 and not f.get("fin") else None
     l12 = f.get("lucro12")
     p_l = round(mcap / l12, 2) if mcap and l12 and l12 > 0 else None
+    fin = bool(f.get("fin"))
+    rec = f.get("receita")
+    dl = None if fin else (f.get("divida") or 0.0) - (f.get("caixa") or 0.0)
+    ebit12 = f.get("ebit12")
+    r4 = lambda a, b, pos=True: round(a / b, 4) if a is not None and b and (b > 0 or not pos) else None  # noqa: E731
     return {"pvpa": pvpa, "ev_ebitda": ev_ebitda, "p_l": p_l, "g_pl": f.get("g_pl"), "g_rec": f.get("g_rec"), "g_ebitda": f.get("g_ebitda"),
-            "fin": bool(f.get("fin")), "dt_fund": f.get("dt"), "pl": f.get("pl"), "ebitda": eb, "receita": f.get("receita"),
-            "divida_liq": None if f.get("fin") else (f.get("divida") or 0.0) - (f.get("caixa") or 0.0)}
+            "fin": fin, "dt_fund": f.get("dt"), "pl": f.get("pl"), "ebitda": eb, "receita": rec, "divida_liq": dl,
+            # área de valuation. ROE = lucro de 12 meses ÷ PL do último trimestre (o mesmo par do P/L e do P/VP, de modo que
+            # ROE = P/VP ÷ P/L); margens sobre a receita líquida de 12 meses; alavancagem pela dívida líquida
+            "lucro12": l12, "g_luc": f.get("g_luc"), "ev": None if fin or ev is None else round(ev),
+            "ev_ebit": round(ev / ebit12, 2) if ev is not None and ebit12 and ebit12 > 0 and not fin else None,
+            "psr": round(mcap / rec, 2) if mcap and rec and rec > 0 and not fin else None,
+            "roe": r4(l12, pl), "roa": r4(f.get("lucro_tot12"), f.get("ativo")),
+            "mrg_bruta": None if fin else r4(f.get("bruto12"), rec), "mrg_ebitda": None if fin else r4(eb, rec),
+            "mrg_ebit": None if fin else r4(ebit12, rec), "mrg_liq": None if fin else r4(l12, rec),
+            "dl_ebitda": round(dl / eb, 2) if dl is not None and eb and eb > 0 else None,
+            "dl_pl": round(dl / pl, 2) if dl is not None and pl and pl > 0 else None,
+            "pas_ativo": r4((f.get("ativo") or 0.0) - (f.get("pl_total") or 0.0), f.get("ativo")) if f.get("pl_total") is not None else None,
+            "liq_corr": round(f["ativo_c"] / f["pass_c"], 2) if f.get("ativo_c") and f.get("pass_c") and f["pass_c"] > 0 else None}
+
+
+# ---------------------------------------------------------------- área de valuation do comparador
+IND_VALUATION = ("roe", "roa", "mrg_bruta", "mrg_ebitda", "mrg_ebit", "mrg_liq", "dl_ebitda", "dl_pl", "pas_ativo", "liq_corr",
+                 "ev", "ev_ebit", "psr", "divida_liq", "lucro12", "ebitda", "receita")
+VAL_COLUNAS = ["ticker", "empresa", "especi", "cvm", "setor", "subsetor", "seg", "fin", "liq", "preco", "mcap", "ev",
+               "p_l", "pvp", "ev_ebitda", "ev_ebit", "psr", "dy", "roe", "roa", "mb", "me", "mo", "ml", "dl_ebitda", "dl_pl", "pas_at", "lc",
+               "g_rec", "g_eb", "g_luc", "g_pl", "g_rec36", "g_eb36", "g_pl36", "ret12", "vol12", "dt", "periodo", "entrega",
+               "h_pvp", "h_eve", "h_pl", "s_rec", "s_eb", "s_luc", "s_pl", "s_dl"]
+TRIMESTRES_VAL = 12   # trimestres nas minisséries da triagem (como na planilha de múltiplos)
+
+
+def _faixa_historica(xs: list | None) -> list | None:
+    """[mínimo, mediana, máximo, posição do valor de hoje entre 0 e 1, pontos] da série mensal de 36 meses de um múltiplo.
+    A posição é a fração dos meses com múltiplo abaixo do de hoje. Menos de 12 pontos, ou hoje sem valor: None."""
+    if not xs or xs[-1] is None:
+        return None
+    v = sorted(x for x in xs if x is not None)
+    if len(v) < 12:
+        return None
+    hoje = xs[-1]
+    med = v[len(v) // 2] if len(v) % 2 else (v[len(v) // 2 - 1] + v[len(v) // 2]) / 2
+    return [round(v[0], 2), round(med, 2), round(v[-1], 2), round(sum(1 for x in v if x < hoje) / max(1, len(v) - 1), 3), len(v)]
+
+
+def linha_valuation(p: dict, f: dict | None, ind: dict, mcap: float | None, hist: dict | None) -> list | None:
+    """Uma linha do valuation.json (ordem de VAL_COLUNAS). p: ticker, empresa, especi, cvm, setor, subsetor, seg, liq, preco,
+    dy, ret12, vol12. Séries: 12 trimestres em R$ bilhões (receita, EBITDA e lucro do trimestre; PL e dívida líquida no fim)."""
+    s = (f or {}).get("serie")
+    if not s or s["pl"][-1] is None:
+        return None
+    n = TRIMESTRES_VAL
+    bi = lambda xs: [None if x is None else round(x / 1e9, 4) for x in xs[-n:]]  # noqa: E731
+    dl = [None if a is None or b is None else a - b for a, b in zip(s["divida"], s["caixa"])]
+    g = lambda k, i: (ind.get(k) or [None, None, None])[i]  # noqa: E731
+    ent = f.get("entrega") or [None]
+    h = hist or {}
+    return [p["ticker"], p["empresa"], p.get("especi"), p.get("cvm"), p.get("setor"), p.get("subsetor"), p.get("seg"),
+            1 if ind.get("fin") else 0, round(p.get("liq") or 0), p.get("preco"), round(mcap) if mcap else None, ind.get("ev"),
+            ind.get("p_l"), ind.get("pvpa"), ind.get("ev_ebitda"), ind.get("ev_ebit"), ind.get("psr"), p.get("dy"),
+            ind.get("roe"), ind.get("roa"), ind.get("mrg_bruta"), ind.get("mrg_ebitda"), ind.get("mrg_ebit"), ind.get("mrg_liq"),
+            ind.get("dl_ebitda"), ind.get("dl_pl"), ind.get("pas_ativo"), ind.get("liq_corr"),
+            g("g_rec", 0), g("g_ebitda", 0), g("g_luc", 0), g("g_pl", 0), g("g_rec", 2), g("g_ebitda", 2), g("g_pl", 2),
+            p.get("ret12"), p.get("vol12"), f.get("dt"), _rotulo_tri(f["dt"]), ent[0],
+            _faixa_historica(h.get("pvp")), _faixa_historica(h.get("ev_ebitda")), _faixa_historica(h.get("pl")),
+            bi(s["receita"]), bi(s["ebitda"]), bi(s["lucro"]), bi(s["pl"]), bi(dl)]
 
 
 # ---------------------------------------------------------------- post diário de resultados (Instagram da Maison Invest)
@@ -564,6 +669,11 @@ def doc_resultado(ticker: str, nome: str, setor: str | None, cvm: int | None, f:
         "trimestres": [_rotulo_tri(x) for x in s["datas"]],
         "serie": {"receita": bi(s["receita"]), "ebitda": bi(s["ebitda"]), "lucro": bi(s["lucro"]), "pl": bi(s["pl"]),
                   "divida": bi(s["divida"]), "ativos": bi(s["ativo"])},
+        # área de valuation do comparador, em chaves próprias para não mexer no que o post de resultados lê: caixa e as
+        # linhas da DRE e do balanço por trimestre, os indicadores derivados e o P/L mês a mês
+        "serie_x": {"caixa": bi(s["caixa"]), **{c: bi(s.get(c) or [None] * len(s["pl"])) for c in SERIE_EXTRA}},
+        "indicadores": {k: ind.get(k) for k in IND_VALUATION},
+        "historico_pl": (hist or {}).get("pl"),
         "lucro_base": f.get("lucro_base"),
         "receita_301": bi([f.get("receita_301")])[0],   # R$ bi, conta 3.01 do trimestre (bancos e seguradoras inclusive)
         "multiplos": {"pvp": ind.get("pvpa"), "pl": ind.get("p_l"), "ev_ebitda": ind.get("ev_ebitda"), "data_cotacao": data_cotacao,
@@ -574,5 +684,5 @@ def doc_resultado(ticker: str, nome: str, setor: str | None, cvm: int | None, f:
                     "hora": ent[4] if len(ent) > 4 else None},   # hora da entrega, quando o documento veio do RAD
         # mês a mês nos últimos 36 meses (37 pontos; 12, 24 e 36 meses antes nos índices 24, 12 e 0): preço (sem proventos,
         # ajustado por desdobramentos), P/VP e EV/EBITDA
-        "historico": hist,
+        "historico": None if hist is None else {k: v for k, v in hist.items() if k != "pl"},
     }
