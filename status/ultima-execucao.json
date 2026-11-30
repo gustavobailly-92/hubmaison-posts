@@ -1,6 +1,6 @@
 {
   "referencia": "2026-11-26",
-  "gerado": "2026-11-30T12:51:33Z",
+  "gerado": "2026-11-30T21:15:28Z",
   "fundos_publicados": 10183,
   "fundos_na_matriz": 16434,
   "fundos_xp": 1005,
@@ -168,5 +168,5 @@
     "CDI sem valor em 22 dias do calendário (tratados como 0)",
     "ações: 24 papéis sem proventos na série (BDRs, ou sem resposta da B3/CVM)"
   ],
-  "duracao_s": 724
+  "duracao_s": 650
 }
