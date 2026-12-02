@@ -1,8 +1,8 @@
 {
-  "referencia": "2026-11-26",
-  "gerado": "2026-11-30T22:21:47Z",
-  "fundos_publicados": 10183,
-  "fundos_na_matriz": 16434,
+  "referencia": "2026-11-30",
+  "gerado": "2026-12-02T11:56:03Z",
+  "fundos_publicados": 10178,
+  "fundos_na_matriz": 16428,
   "fundos_xp": 1005,
   "benchmarks": [
     "ipca",
@@ -32,15 +32,14 @@
     "^BVSP",
     "URTH"
   ],
-  "acoes": 1220,
-  "bdrs": 469,
-  "fiis": 277,
-  "descartados_parados": 512,
-  "descartados_poucos_cotistas": 5720,
-  "descartados_historico_curto": 19,
-  "dias_calendario": 2590,
+  "acoes": 1221,
+  "bdrs": 468,
+  "fiis": 279,
+  "descartados_parados": 528,
+  "descartados_poucos_cotistas": 5697,
+  "descartados_historico_curto": 25,
+  "dias_calendario": 2571,
   "meses_processados": [
-    "201609",
     "201610",
     "201611",
     "201612",
@@ -162,12 +161,12 @@
     "202608",
     "202609",
     "202610",
-    "202611"
+    "202611",
+    "202612"
   ],
   "avisos": [
-    "CDI sem valor em 22 dias do calendário (tratados como 0)",
-    "Tesouro Direto: download recusado pelo Tesouro Transparente (HTTP Error 429: Too Many Requests); títulos publicados pela cópia em cache, com preços e taxas até 27/11/2026",
+    "CDI sem valor em 23 dias do calendário (tratados como 0)",
     "ações: 24 papéis sem proventos na série (BDRs, ou sem resposta da B3/CVM)"
   ],
-  "duracao_s": 1035
+  "duracao_s": 755
 }
