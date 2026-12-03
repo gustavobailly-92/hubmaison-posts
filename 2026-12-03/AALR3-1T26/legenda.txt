@@ -1,0 +1,30 @@
+AALR3 | Resultado do 1T26
+
+Receita líquida: R$ 247 mi (−19,6% vs 1T25)
+EBITDA: −R$ 410 mi (n.m. vs 1T25)
+Lucro líquido: −R$ 507 mi (n.m. vs 1T25)
+Maior variação contra o 1T25: ativo total, −48,8% (R$ 1,46 bi no fim do 1T26, contra R$ 2,86 bi no fim do 1T25).
+
+Variação em 12, 24 e 36 meses (receita, EBITDA e lucro somados em 12 meses):
+Receita líquida: −12,0% | −6,6% | −0,5%
+EBITDA: n.m. | n.m. | n.m.
+Lucro líquido: n.m. | n.m. | n.m.
+Patrimônio líquido: n.m. | n.m. | n.m.
+Dívida bruta: −29,2% | −45,7% | −53,6%
+Ativo total: −48,8% | −43,2% | −43,1%
+
+Preço e múltiplos, hoje | 12 | 24 | 36 meses antes:
+Preço AALR3 (sem proventos): R$ 3,09 | R$ 4,99 | R$ 12,00 | R$ 11,95
+P/VP: n.m. | 0,71x | 1,89x | 2,01x
+EV/EBITDA: n.m. | 5,47x | 19,93x | 26,80x
+
+P/VP de n.m., P/L de n.m. na cotação de 05/08/2026.
+
+n.m.: não mensurável, há valor negativo em um dos períodos ou a variação passa de 999%.
+n.m.: não mensurável, PL, lucro ou EBITDA de 12 meses negativo, ou múltiplo acima de 100x.
+
+Fontes: ITR do 1T26 entregue à CVM em 02/12/2026; múltiplos: Cálculo com a cotação de fechamento na B3 em 05/08/2026 e as demonstrações entregues à CVM. EBITDA: resultado antes do resultado financeiro e dos tributos, mais depreciação e amortização (DVA), sem os ajustes que a empresa divulga.
+
+Conteúdo informativo, sem recomendação de compra ou venda.
+
+#AALR3 #resultados #1T26 #b3

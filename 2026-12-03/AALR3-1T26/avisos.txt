@@ -1,0 +1,2 @@
+nome não revisado: "Alliar" é o nome curto da B3; pôr o nome usual em post/nomes.csv (AALR) e refazer
+lucro maior que a receita em 1T26
