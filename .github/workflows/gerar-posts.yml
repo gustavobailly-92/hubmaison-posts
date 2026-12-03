@@ -1,14 +1,17 @@
 name: Gerar posts de resultados
 
-# Renderiza os carrosséis do post de resultados e grava na branch posts (AAAA-MM-DD/TICKER-PERIODO/). Roda depois de
-# cada atualização dos dados ou por disparo. Em seguida publica sozinho no @maison.invest, pela API oficial, o que a
-# regra de 10/11/2026 permite (instagram/auto.py: entrega a partir de 10/11, receita do trimestre acima de R$ 500 mi,
-# avisos.txt vazio, sem publicado.json). O resto fica pendente na branch posts para o Gustavo revisar.
+# Renderiza os carrosséis do post de resultados e grava na branch posts (AAAA-MM-DD/TICKER-PERIODO/). Roda de terça a
+# sábado às 10h52 e 12h52 (Brasília), depois da atualização do comparador (10h07), ou por disparo. Os dados vêm de
+# hubmaison.com/comparadordeativos/data/resultados/ (antes, da branch resultados do hubmaison-comparador-ativos, que
+# disparava este workflow ao terminar; isso não funciona entre repositórios).
+# Em seguida publica sozinho no @maison.invest, pela API oficial, o que a regra de 10/11/2026 permite (instagram/auto.py:
+# entrega a partir de 10/11, receita do trimestre acima de R$ 500 mi, avisos.txt vazio, sem publicado.json).
+# O resto fica pendente na branch posts para o Gustavo revisar.
 
 on:
-  workflow_run:
-    workflows: ["Atualizar dados e publicar"]
-    types: [completed]
+  schedule:
+    - cron: "52 13 * * 2-6"   # 10:52 em Brasília (a atualização do comparador começa às 10:07)
+    - cron: "52 15 * * 2-6"   # 12:52 em Brasília (segunda passada, se a atualização atrasar)
   workflow_dispatch:
     inputs:
       tickers:
@@ -34,11 +37,14 @@ jobs:
           ref: post-template
           path: codigo
 
-      - name: Dados (branch resultados)
-        uses: actions/checkout@v4
-        with:
-          ref: resultados
-          path: dados
+      - name: Dados (resultados publicados no hubmaison.com)
+        run: |
+          B=https://hubmaison.com/comparadordeativos/data/resultados
+          mkdir -p dados
+          curl -sS --fail --retry 3 -o dados/index.json "$B/index.json"
+          python3 -c "import json; [print(c['ticker']) for c in json.load(open('dados/index.json'))['companhias']]" \
+            | xargs -P 16 -I{} curl -sS --fail --retry 3 -o "dados/{}.json" "$B/{}.json"
+          echo "resultados: $(ls dados | wc -l) arquivos, gerados em $(python3 -c "import json; print(json.load(open('dados/index.json'))['gerado'])")"
 
       - name: Posts (branch posts)
         uses: actions/checkout@v4
