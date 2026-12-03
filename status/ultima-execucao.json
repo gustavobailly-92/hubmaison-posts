@@ -1,7 +1,7 @@
 {
   "referencia": "2026-12-01",
-  "gerado": "2026-12-03T04:09:43Z",
-  "fundos_publicados": 10175,
+  "gerado": "2026-12-03T15:57:39Z",
+  "fundos_publicados": 10191,
   "fundos_na_matriz": 16431,
   "fundos_xp": 1005,
   "benchmarks": [
@@ -35,8 +35,8 @@
   "acoes": 1218,
   "bdrs": 468,
   "fiis": 276,
-  "descartados_parados": 549,
-  "descartados_poucos_cotistas": 5684,
+  "descartados_parados": 505,
+  "descartados_poucos_cotistas": 5712,
   "descartados_historico_curto": 23,
   "dias_calendario": 2572,
   "meses_processados": [
@@ -165,8 +165,8 @@
     "202612"
   ],
   "avisos": [
-    "CDI sem valor em 23 dias do calendário (tratados como 0)",
+    "CDI sem valor em 22 dias do calendário (tratados como 0)",
     "ações: 23 papéis sem proventos na série (BDRs, ou sem resposta da B3/CVM)"
   ],
-  "duracao_s": 630
+  "duracao_s": 600
 }
