@@ -1,214 +1,214 @@
-[11:43:40] 1/5 cadastro de fundos
-[11:43:41] cadastro: 46805 linhas; colunas cnpj=CNPJ_FUNDO nome=DENOM_SOCIAL sit=SIT classe=CLASSE
-[11:43:44] registro de fundos: 90,237 fundos com gestor/administrador
-[11:43:46] registro de classes: 35364 CNPJs complementados
-[11:43:46] cadastro consolidado: 76466 CNPJs
-[11:43:46]   catálogo de gestoras: 214 casas
-[11:43:46]   ícones das gestoras: 156 processados (fundo transparente, escuras clareadas)
-[11:43:46]   perfis do Guia de Fundos: 126 gestoras, 1137 fundos
-[11:43:46]   ícones das gestoras: 57 processados (fundo transparente, escuras clareadas)
-[11:43:46]   emissores de renda fixa: 99 no catálogo
-[11:43:46]   lista XP: 1,189 CNPJs
-[11:43:46] universo cadastral elegível: 23,663 de 76,466
-[11:43:46] 2/5 informes diários
-[11:43:47]   inf_diario_fi_201610.zip: 62,706 linhas, 3,147 fundos (0.6s)
-[11:43:49]   inf_diario_fi_201611.zip: 63,247 linhas, 3,177 fundos (0.6s)
-[11:43:50]   inf_diario_fi_201612.zip: 70,177 linhas, 3,212 fundos (0.6s)
-[11:43:52]   inf_diario_fi_201701.zip: 70,971 linhas, 3,246 fundos (0.7s)
-[11:43:53]   inf_diario_fi_201702.zip: 58,679 linhas, 3,276 fundos (0.5s)
-[11:43:54]   inf_diario_fi_201703.zip: 75,752 linhas, 3,318 fundos (0.7s)
-[11:43:56]   inf_diario_fi_201704.zip: 60,114 linhas, 3,360 fundos (0.5s)
-[11:43:57]   inf_diario_fi_201705.zip: 74,369 linhas, 3,404 fundos (0.7s)
-[11:43:59]   inf_diario_fi_201706.zip: 72,194 linhas, 3,461 fundos (0.6s)
-[11:44:00]   inf_diario_fi_201707.zip: 73,136 linhas, 3,504 fundos (0.7s)
-[11:44:02]   inf_diario_fi_201708.zip: 81,118 linhas, 3,547 fundos (0.7s)
-[11:44:03]   inf_diario_fi_201709.zip: 71,568 linhas, 3,610 fundos (0.7s)
-[11:44:05]   inf_diario_fi_201710.zip: 76,372 linhas, 3,658 fundos (0.6s)
-[11:44:07]   inf_diario_fi_201711.zip: 73,698 linhas, 3,698 fundos (0.7s)
-[11:44:08]   inf_diario_fi_201712.zip: 74,513 linhas, 3,765 fundos (0.7s)
-[11:44:10]   inf_diario_fi_201801.zip: 83,135 linhas, 3,802 fundos (0.7s)
-[11:44:11]   inf_diario_fi_201802.zip: 68,718 linhas, 3,843 fundos (0.6s)
-[11:44:13]   inf_diario_fi_201803.zip: 81,114 linhas, 3,902 fundos (0.7s)
-[11:44:14]   inf_diario_fi_201804.zip: 82,455 linhas, 3,946 fundos (0.7s)
-[11:44:16]   inf_diario_fi_201805.zip: 83,422 linhas, 3,997 fundos (0.6s)
-[11:44:18]   inf_diario_fi_201806.zip: 84,325 linhas, 4,045 fundos (0.7s)
-[11:44:19]   inf_diario_fi_201807.zip: 89,433 linhas, 4,091 fundos (0.7s)
-[11:44:21]   inf_diario_fi_201808.zip: 94,563 linhas, 4,144 fundos (0.8s)
-[11:44:23]   inf_diario_fi_201809.zip: 78,971 linhas, 4,203 fundos (0.7s)
-[11:44:25]   inf_diario_fi_201810.zip: 92,575 linhas, 4,238 fundos (0.8s)
-[11:44:26]   inf_diario_fi_201811.zip: 85,271 linhas, 4,295 fundos (0.7s)
-[11:44:28]   inf_diario_fi_201812.zip: 86,568 linhas, 4,394 fundos (0.7s)
-[11:44:30]   inf_diario_fi_201901.zip: 97,084 linhas, 4,431 fundos (0.8s)
-[11:44:31]   inf_diario_fi_201902.zip: 89,101 linhas, 4,486 fundos (0.7s)
-[11:44:33]   inf_diario_fi_201903.zip: 85,950 linhas, 4,565 fundos (0.7s)
-[11:44:35]   inf_diario_fi_201904.zip: 96,453 linhas, 4,639 fundos (0.7s)
-[11:44:37]   inf_diario_fi_201905.zip: 102,972 linhas, 4,724 fundos (0.8s)
-[11:44:38]   inf_diario_fi_201906.zip: 90,177 linhas, 4,797 fundos (0.7s)
-[11:44:40]   inf_diario_fi_201907.zip: 111,020 linhas, 4,880 fundos (0.9s)
-[11:44:42]   inf_diario_fi_201908.zip: 108,268 linhas, 4,972 fundos (0.8s)
-[11:44:44]   inf_diario_fi_201909.zip: 105,198 linhas, 5,064 fundos (0.8s)
-[11:44:46]   inf_diario_fi_201910.zip: 117,320 linhas, 5,179 fundos (0.9s)
-[11:44:48]   inf_diario_fi_201911.zip: 104,798 linhas, 5,296 fundos (0.8s)
-[11:44:50]   inf_diario_fi_201912.zip: 112,512 linhas, 5,466 fundos (0.9s)
-[11:44:52]   inf_diario_fi_202001.zip: 120,812 linhas, 5,532 fundos (1.0s)
-[11:44:54]   inf_diario_fi_202002.zip: 100,491 linhas, 5,645 fundos (0.8s)
-[11:44:56]   inf_diario_fi_202003.zip: 125,280 linhas, 5,760 fundos (1.0s)
-[11:44:58]   inf_diario_fi_202004.zip: 115,970 linhas, 5,842 fundos (0.9s)
-[11:45:00]   inf_diario_fi_202005.zip: 117,448 linhas, 5,922 fundos (1.0s)
-[11:45:03]   inf_diario_fi_202006.zip: 125,751 linhas, 6,106 fundos (1.0s)
-[11:45:05]   inf_diario_fi_202007.zip: 141,456 linhas, 6,222 fundos (1.1s)
-[11:45:07]   inf_diario_fi_202008.zip: 131,654 linhas, 6,340 fundos (1.0s)
-[11:45:09]   inf_diario_fi_202009.zip: 133,980 linhas, 6,426 fundos (1.0s)
-[11:45:12]   inf_diario_fi_202010.zip: 136,339 linhas, 6,556 fundos (1.1s)
-[11:45:14]   inf_diario_fi_202011.zip: 132,113 linhas, 6,690 fundos (1.0s)
-[11:45:17]   inf_diario_fi_202012.zip: 149,177 linhas, 6,890 fundos (1.1s)
-[11:45:18]   inf_diario_fi_202101.zip: 138,588 linhas, 6,989 fundos (1.0s)
-[11:45:18]   inf_diario_fi_202102.zip: 126,675 linhas, 7,101 fundos (0.9s)
-[11:45:20]   inf_diario_fi_202103.zip: 164,571 linhas, 7,238 fundos (1.1s)
-[11:45:21]   inf_diario_fi_202104.zip: 145,987 linhas, 7,384 fundos (1.0s)
-[11:45:22]   inf_diario_fi_202105.zip: 156,421 linhas, 7,529 fundos (1.1s)
-[11:45:23]   inf_diario_fi_202106.zip: 159,550 linhas, 7,684 fundos (1.1s)
-[11:45:24]   inf_diario_fi_202107.zip: 170,122 linhas, 7,805 fundos (1.2s)
-[11:45:25]   inf_diario_fi_202108.zip: 173,169 linhas, 7,939 fundos (1.3s)
-[11:45:27]   inf_diario_fi_202109.zip: 168,116 linhas, 8,091 fundos (1.2s)
-[11:45:28]   inf_diario_fi_202110.zip: 163,172 linhas, 8,252 fundos (1.2s)
-[11:45:29]   inf_diario_fi_202111.zip: 166,337 linhas, 8,403 fundos (1.2s)
-[11:45:31]   inf_diario_fi_202112.zip: 195,053 linhas, 8,585 fundos (1.4s)
-[11:45:32]   inf_diario_fi_202201.zip: 181,175 linhas, 8,680 fundos (1.2s)
-[11:45:33]   inf_diario_fi_202202.zip: 165,675 linhas, 8,774 fundos (1.1s)
-[11:45:34]   inf_diario_fi_202203.zip: 193,933 linhas, 8,890 fundos (1.3s)
-[11:45:36]   inf_diario_fi_202204.zip: 169,881 linhas, 9,012 fundos (1.3s)
-[11:45:37]   inf_diario_fi_202205.zip: 199,647 linhas, 9,158 fundos (1.4s)
-[11:45:38]   inf_diario_fi_202206.zip: 193,960 linhas, 9,327 fundos (1.4s)
-[11:45:40]   inf_diario_fi_202207.zip: 197,441 linhas, 9,497 fundos (1.4s)
-[11:45:41]   inf_diario_fi_202208.zip: 219,715 linhas, 9,636 fundos (1.5s)
-[11:45:43]   inf_diario_fi_202209.zip: 203,638 linhas, 9,767 fundos (1.4s)
-[11:45:44]   inf_diario_fi_202210.zip: 196,674 linhas, 9,921 fundos (1.3s)
-[11:45:45]   inf_diario_fi_202211.zip: 199,373 linhas, 10,044 fundos (1.4s)
-[11:45:47]   inf_diario_fi_202212.zip: 222,294 linhas, 10,207 fundos (1.4s)
-[11:45:48]   inf_diario_fi_202301.zip: 225,312 linhas, 10,300 fundos (1.4s)
-[11:45:50]   inf_diario_fi_202302.zip: 185,882 linhas, 10,370 fundos (1.3s)
-[11:45:51]   inf_diario_fi_202303.zip: 239,892 linhas, 10,574 fundos (1.6s)
-[11:45:52]   inf_diario_fi_202304.zip: 190,983 linhas, 10,684 fundos (1.2s)
-[11:45:54]   inf_diario_fi_202305.zip: 236,290 linhas, 10,816 fundos (1.5s)
-[11:45:55]   inf_diario_fi_202306.zip: 228,043 linhas, 10,948 fundos (1.5s)
-[11:45:57]   inf_diario_fi_202307.zip: 230,816 linhas, 11,060 fundos (1.5s)
-[11:45:58]   inf_diario_fi_202308.zip: 255,512 linhas, 11,180 fundos (1.6s)
-[11:46:00]   inf_diario_fi_202309.zip: 225,386 linhas, 11,532 fundos (1.4s)
-[11:46:01]   inf_diario_fi_202310.zip: 242,148 linhas, 11,565 fundos (1.5s)
-[11:46:03]   inf_diario_fi_202311.zip: 231,763 linhas, 11,656 fundos (1.5s)
-[11:46:04]   inf_diario_fi_202312.zip: 234,252 linhas, 11,817 fundos (1.6s)
-[11:46:06]   inf_diario_fi_202401.zip: 260,358 linhas, 11,892 fundos (1.7s)
-[11:46:08]   inf_diario_fi_202402.zip: 226,443 linhas, 11,996 fundos (1.5s)
-[11:46:09]   inf_diario_fi_202403.zip: 240,228 linhas, 12,099 fundos (1.6s)
-[11:46:11]   inf_diario_fi_202404.zip: 267,018 linhas, 12,238 fundos (1.8s)
-[11:46:13]   inf_diario_fi_202405.zip: 258,052 linhas, 12,389 fundos (1.6s)
-[11:46:14]   inf_diario_fi_202406.zip: 248,270 linhas, 12,512 fundos (1.6s)
-[11:46:16]   inf_diario_fi_202407.zip: 288,647 linhas, 12,637 fundos (1.9s)
-[11:46:18]   inf_diario_fi_202408.zip: 278,993 linhas, 12,794 fundos (1.7s)
-[11:46:20]   inf_diario_fi_202409.zip: 269,432 linhas, 12,925 fundos (1.7s)
-[11:46:22]   inf_diario_fi_202410.zip: 298,266 linhas, 13,087 fundos (1.9s)
-[11:46:23]   inf_diario_fi_202411.zip: 248,773 linhas, 13,187 fundos (1.5s)
-[11:46:25]   inf_diario_fi_202412.zip: 277,157 linhas, 13,303 fundos (1.7s)
-[11:46:27]   inf_diario_fi_202501.zip: 292,487 linhas, 13,392 fundos (1.8s)
-[11:46:28]   inf_diario_fi_202502.zip: 268,032 linhas, 13,504 fundos (1.7s)
-[11:46:30]   inf_diario_fi_202503.zip: 256,847 linhas, 13,623 fundos (1.7s)
-[11:46:32]   inf_diario_fi_202504.zip: 272,382 linhas, 13,710 fundos (1.8s)
-[11:46:34]   inf_diario_fi_202505.zip: 288,230 linhas, 13,842 fundos (1.8s)
-[11:46:35]   inf_diario_fi_202506.zip: 276,803 linhas, 13,973 fundos (1.7s)
-[11:46:37]   inf_diario_fi_202507.zip: 321,411 linhas, 14,093 fundos (1.9s)
-[11:46:39]   inf_diario_fi_202508.zip: 295,892 linhas, 14,204 fundos (1.8s)
-[11:46:41]   inf_diario_fi_202509.zip: 312,547 linhas, 14,318 fundos (1.8s)
-[11:46:43]   inf_diario_fi_202510.zip: 329,352 linhas, 14,465 fundos (2.0s)
-[11:46:45]   inf_diario_fi_202511.zip: 274,905 linhas, 14,597 fundos (1.6s)
-[11:46:46]   inf_diario_fi_202512.zip: 321,897 linhas, 14,783 fundos (1.8s)
-[11:46:48]   inf_diario_fi_202601.zip: 309,971 linhas, 14,892 fundos (1.9s)
-[11:46:50]   inf_diario_fi_202602.zip: 267,356 linhas, 15,007 fundos (1.7s)
-[11:46:52]   inf_diario_fi_202603.zip: 330,248 linhas, 15,138 fundos (2.0s)
-[11:46:54]   inf_diario_fi_202604.zip: 303,166 linhas, 15,268 fundos (1.8s)
-[11:46:56]   inf_diario_fi_202605.zip: 305,395 linhas, 15,405 fundos (1.9s)
-[11:46:58]   inf_diario_fi_202606.zip: 323,494 linhas, 15,522 fundos (2.0s)
-[11:47:00]   inf_diario_fi_202607.zip: 356,485 linhas, 15,647 fundos (2.1s)
-[11:47:02]   inf_diario_fi_202608.zip: 328,407 linhas, 15,787 fundos (1.9s)
-[11:47:04]   inf_diario_fi_202609.zip: 331,193 linhas, 15,923 fundos (1.9s)
-[11:47:06]   inf_diario_fi_202610.zip: 332,583 linhas, 15,988 fundos (1.9s)
-[11:47:08]   inf_diario_fi_202611.zip: 299,317 linhas, 16,017 fundos (1.7s)
-[11:47:08]   inf_diario_fi_202612.zip: 11 linhas, 11 fundos (0.0s)
-[11:47:12] matriz: 16,428 fundos x 2,571 dias (2016-10-03 a 2026-12-01)
-[11:47:12] 3/5 CDI
-[11:47:31] CDI: 8134 dias (1994-07-04 a 2026-11-30)
-[11:47:31] calendário longo: 8,157 dias úteis desde 1994-07-04 (benchmarks); fundos desde 2016-10-03
-[11:47:31] data de referência: 2026-11-30 (14,532 informes; pico recente 15,904)
-[11:47:31] 4/5 métricas por fundo
-[11:47:54]   2,000 fundos gravados
-[11:48:15]   4,000 fundos gravados
-[11:48:30]   6,000 fundos gravados
-[11:48:42]   8,000 fundos gravados
-[11:48:48]   10,000 fundos gravados
-[11:48:48] 4b/5 benchmarks
-[11:48:54]   ^BVSP: 6178 pontos via B3 (2002-01-02 a 2026-12-01)
-[11:48:57]   ^GSPC: 2513 pontos via Nasdaq (ETF SPY) (2016-12-01 a 2026-12-01)
-[11:48:58]   ^NDX: 6413 pontos via Nasdaq (2001-12-10 a 2026-12-01)
-[11:49:02]   URTH: 2513 pontos via Nasdaq (2016-12-01 a 2026-12-01)
-[11:49:04]   GLD: 2513 pontos via Nasdaq (2016-12-01 a 2026-12-01)
-[11:49:07]   AIQ: 2149 pontos via Nasdaq (2018-05-15 a 2026-12-01)
-[11:49:13]   IFIX: 3949 pontos via B3 (2010-12-30 a 2026-12-01)
-[11:49:19]   BTC-USD: 3989 pontos via Coinbase (2016-01-01 a 2026-12-02)
-[11:49:36]   PTAX: 8162 dias
-[11:49:39]   IPCA: 392 meses (último 2026-10)
-[11:50:06]   Poupança: 175 meses
-[11:50:07]   ANBIMA IMA: 9 índices em 2026-12-01 (9 novos; 387 registros acumulados)
-[11:50:07]   IMA-B: proxy pelo fundo Caixa Brasil IMA-B Títulos Públicos com emenda oficial
-[11:50:07]   IRF-M: proxy pelo fundo Caixa Brasil IRF-M Títulos Públicos com emenda oficial
-[11:50:07]   17 benchmarks, 6 históricos
-[11:50:08] 4c/5 Tesouro Direto
-[11:50:25]   Tesouro: CSV baixado do Tesouro Transparente (14,741,732 bytes)
-[11:50:25]   Tesouro: 92,620 linhas no período, 58 títulos ativos
-[11:50:26]   Tesouro: 58 títulos publicados
-[11:50:27] 4d/5 ações e BDRs
-[11:50:27]   ETFs: 244 fundos na lista da B3
-[11:52:19]   COTAHIST: 2113 papéis no arquivo, 1222 com liquidez (último pregão 2026-12-01)
-[11:52:20]   COTAHIST 2016: 324 papéis do universo
-[11:52:21]   COTAHIST 2017: 359 papéis do universo
-[11:52:22]   COTAHIST 2018: 372 papéis do universo
-[11:52:24]   COTAHIST 2019: 460 papéis do universo
-[11:52:26]   COTAHIST 2020: 673 papéis do universo
-[11:52:29]   COTAHIST 2021: 816 papéis do universo
-[11:52:32]   COTAHIST 2022: 925 papéis do universo
-[11:52:36]   COTAHIST 2023: 982 papéis do universo
-[11:52:40]   COTAHIST 2024: 1057 papéis do universo
-[11:52:46]   COTAHIST 2025: 1157 papéis do universo
-[11:52:47]   FII: valor patrimonial da cota pela coluna Valor_Patrimonial_Cotas
-[11:52:47]   FII: 1622 ISINs e 1686 fundos com dividend yield mensal na CVM
-[11:53:05]   100 de 1222 papéis (17s)
-[11:53:21]   200 de 1222 papéis (33s)
-[11:53:35]   300 de 1222 papéis (47s)
-[11:53:44]   400 de 1222 papéis (56s)
-[11:53:54]   500 de 1222 papéis (66s)
-[11:54:04]   600 de 1222 papéis (76s)
-[11:54:12]   700 de 1222 papéis (84s)
-[11:54:22]   800 de 1222 papéis (94s)
-[11:54:29]   900 de 1222 papéis (102s)
-[11:54:36]   1000 de 1222 papéis (108s)
-[11:54:40]   1100 de 1222 papéis (112s)
-[11:54:48]   1200 de 1222 papéis (120s)
-[11:54:50]   séries montadas: 1222 papéis, 261 emissores e 280 FIIs consultados na B3 (122s); 24 sem proventos
-[11:54:50]   setores: 316 de 316 ações com classificação da B3; FIIs por fonte: {'carteira': 159, 'cvm': 79, 'nome': 19}; API de segmento da B3: {'antiga': -5, 'nova': -5}
-[11:55:47]   RAD (CVM): 413 ITR/DFP nos últimos 21 dias (listas em 5s, 19 dias do cache); 1 fora do extrato semanal, 1 baixados em 38s, 1 acrescentados
-[11:55:47]   fundamentos CVM: 12 arquivos (ITR/DFP 2021-2026), 261 de 261 companhias com dados, 257 com lucro de 12 meses, 261 com data de entrega (56s)
-[11:55:47]   fundamentos: 316 papéis com indicadores (261 companhias)
+[03:00:24] 1/5 cadastro de fundos
+[03:00:25] cadastro: 46805 linhas; colunas cnpj=CNPJ_FUNDO nome=DENOM_SOCIAL sit=SIT classe=CLASSE
+[03:00:28] registro de fundos: 90,237 fundos com gestor/administrador
+[03:00:29] registro de classes: 35364 CNPJs complementados
+[03:00:29] cadastro consolidado: 76466 CNPJs
+[03:00:29]   catálogo de gestoras: 214 casas
+[03:00:29]   ícones das gestoras: 156 processados (fundo transparente, escuras clareadas)
+[03:00:29]   perfis do Guia de Fundos: 126 gestoras, 1137 fundos
+[03:00:29]   ícones das gestoras: 57 processados (fundo transparente, escuras clareadas)
+[03:00:29]   emissores de renda fixa: 99 no catálogo
+[03:00:29]   lista XP: 1,189 CNPJs
+[03:00:29] universo cadastral elegível: 23,663 de 76,466
+[03:00:29] 2/5 informes diários
+[03:00:30]   inf_diario_fi_201610.zip: 62,706 linhas, 3,147 fundos (0.4s)
+[03:00:31]   inf_diario_fi_201611.zip: 63,247 linhas, 3,177 fundos (0.4s)
+[03:00:32]   inf_diario_fi_201612.zip: 70,177 linhas, 3,212 fundos (0.4s)
+[03:00:33]   inf_diario_fi_201701.zip: 70,971 linhas, 3,246 fundos (0.5s)
+[03:00:34]   inf_diario_fi_201702.zip: 58,679 linhas, 3,276 fundos (0.4s)
+[03:00:36]   inf_diario_fi_201703.zip: 75,752 linhas, 3,318 fundos (0.5s)
+[03:00:37]   inf_diario_fi_201704.zip: 60,114 linhas, 3,360 fundos (0.4s)
+[03:00:38]   inf_diario_fi_201705.zip: 74,369 linhas, 3,404 fundos (0.5s)
+[03:00:39]   inf_diario_fi_201706.zip: 72,194 linhas, 3,461 fundos (0.4s)
+[03:00:40]   inf_diario_fi_201707.zip: 73,136 linhas, 3,504 fundos (0.5s)
+[03:00:42]   inf_diario_fi_201708.zip: 81,118 linhas, 3,547 fundos (0.5s)
+[03:00:43]   inf_diario_fi_201709.zip: 71,568 linhas, 3,610 fundos (0.4s)
+[03:00:44]   inf_diario_fi_201710.zip: 76,372 linhas, 3,658 fundos (0.5s)
+[03:00:45]   inf_diario_fi_201711.zip: 73,698 linhas, 3,698 fundos (0.5s)
+[03:00:47]   inf_diario_fi_201712.zip: 74,513 linhas, 3,765 fundos (0.5s)
+[03:00:48]   inf_diario_fi_201801.zip: 83,135 linhas, 3,802 fundos (0.5s)
+[03:00:49]   inf_diario_fi_201802.zip: 68,718 linhas, 3,843 fundos (0.4s)
+[03:00:51]   inf_diario_fi_201803.zip: 81,114 linhas, 3,902 fundos (0.5s)
+[03:00:52]   inf_diario_fi_201804.zip: 82,455 linhas, 3,946 fundos (0.5s)
+[03:00:53]   inf_diario_fi_201805.zip: 83,422 linhas, 3,997 fundos (0.5s)
+[03:00:54]   inf_diario_fi_201806.zip: 84,325 linhas, 4,045 fundos (0.5s)
+[03:00:56]   inf_diario_fi_201807.zip: 89,433 linhas, 4,091 fundos (0.5s)
+[03:00:57]   inf_diario_fi_201808.zip: 94,563 linhas, 4,144 fundos (0.6s)
+[03:00:59]   inf_diario_fi_201809.zip: 78,971 linhas, 4,203 fundos (0.5s)
+[03:01:00]   inf_diario_fi_201810.zip: 92,575 linhas, 4,238 fundos (0.6s)
+[03:01:01]   inf_diario_fi_201811.zip: 85,271 linhas, 4,295 fundos (0.5s)
+[03:01:03]   inf_diario_fi_201812.zip: 86,568 linhas, 4,394 fundos (0.5s)
+[03:01:04]   inf_diario_fi_201901.zip: 97,084 linhas, 4,431 fundos (0.6s)
+[03:01:06]   inf_diario_fi_201902.zip: 89,101 linhas, 4,486 fundos (0.6s)
+[03:01:07]   inf_diario_fi_201903.zip: 85,950 linhas, 4,565 fundos (0.5s)
+[03:01:08]   inf_diario_fi_201904.zip: 96,453 linhas, 4,639 fundos (0.6s)
+[03:01:10]   inf_diario_fi_201905.zip: 102,972 linhas, 4,724 fundos (0.6s)
+[03:01:11]   inf_diario_fi_201906.zip: 90,177 linhas, 4,797 fundos (0.5s)
+[03:01:13]   inf_diario_fi_201907.zip: 111,020 linhas, 4,880 fundos (0.7s)
+[03:01:15]   inf_diario_fi_201908.zip: 108,268 linhas, 4,972 fundos (0.6s)
+[03:01:16]   inf_diario_fi_201909.zip: 105,198 linhas, 5,064 fundos (0.6s)
+[03:01:18]   inf_diario_fi_201910.zip: 117,320 linhas, 5,179 fundos (0.7s)
+[03:01:19]   inf_diario_fi_201911.zip: 104,798 linhas, 5,296 fundos (0.6s)
+[03:01:21]   inf_diario_fi_201912.zip: 112,512 linhas, 5,466 fundos (0.7s)
+[03:01:23]   inf_diario_fi_202001.zip: 120,812 linhas, 5,532 fundos (0.7s)
+[03:01:24]   inf_diario_fi_202002.zip: 100,491 linhas, 5,645 fundos (0.6s)
+[03:01:26]   inf_diario_fi_202003.zip: 125,280 linhas, 5,760 fundos (0.8s)
+[03:01:28]   inf_diario_fi_202004.zip: 115,970 linhas, 5,842 fundos (0.7s)
+[03:01:29]   inf_diario_fi_202005.zip: 117,448 linhas, 5,922 fundos (0.6s)
+[03:01:31]   inf_diario_fi_202006.zip: 125,751 linhas, 6,106 fundos (0.7s)
+[03:01:33]   inf_diario_fi_202007.zip: 141,456 linhas, 6,222 fundos (0.8s)
+[03:01:35]   inf_diario_fi_202008.zip: 131,654 linhas, 6,340 fundos (0.8s)
+[03:01:37]   inf_diario_fi_202009.zip: 133,980 linhas, 6,426 fundos (0.7s)
+[03:01:39]   inf_diario_fi_202010.zip: 136,339 linhas, 6,556 fundos (0.7s)
+[03:01:40]   inf_diario_fi_202011.zip: 132,113 linhas, 6,690 fundos (0.7s)
+[03:01:42]   inf_diario_fi_202012.zip: 149,177 linhas, 6,890 fundos (0.8s)
+[03:01:43]   inf_diario_fi_202101.zip: 138,588 linhas, 6,989 fundos (0.7s)
+[03:01:44]   inf_diario_fi_202102.zip: 126,675 linhas, 7,101 fundos (0.7s)
+[03:01:45]   inf_diario_fi_202103.zip: 164,571 linhas, 7,238 fundos (0.8s)
+[03:01:45]   inf_diario_fi_202104.zip: 145,987 linhas, 7,384 fundos (0.8s)
+[03:01:46]   inf_diario_fi_202105.zip: 156,421 linhas, 7,529 fundos (0.8s)
+[03:01:47]   inf_diario_fi_202106.zip: 159,550 linhas, 7,684 fundos (0.8s)
+[03:01:48]   inf_diario_fi_202107.zip: 170,122 linhas, 7,805 fundos (0.9s)
+[03:01:49]   inf_diario_fi_202108.zip: 173,169 linhas, 7,939 fundos (0.9s)
+[03:01:50]   inf_diario_fi_202109.zip: 168,116 linhas, 8,091 fundos (0.9s)
+[03:01:51]   inf_diario_fi_202110.zip: 163,172 linhas, 8,252 fundos (0.9s)
+[03:01:52]   inf_diario_fi_202111.zip: 166,337 linhas, 8,403 fundos (0.9s)
+[03:01:53]   inf_diario_fi_202112.zip: 195,053 linhas, 8,585 fundos (1.0s)
+[03:01:54]   inf_diario_fi_202201.zip: 181,175 linhas, 8,680 fundos (0.9s)
+[03:01:54]   inf_diario_fi_202202.zip: 165,675 linhas, 8,774 fundos (0.8s)
+[03:01:55]   inf_diario_fi_202203.zip: 193,933 linhas, 8,890 fundos (1.0s)
+[03:01:56]   inf_diario_fi_202204.zip: 169,881 linhas, 9,012 fundos (0.9s)
+[03:01:57]   inf_diario_fi_202205.zip: 199,647 linhas, 9,158 fundos (1.0s)
+[03:01:58]   inf_diario_fi_202206.zip: 193,960 linhas, 9,327 fundos (1.0s)
+[03:01:59]   inf_diario_fi_202207.zip: 197,441 linhas, 9,497 fundos (1.0s)
+[03:02:00]   inf_diario_fi_202208.zip: 219,715 linhas, 9,636 fundos (1.1s)
+[03:02:01]   inf_diario_fi_202209.zip: 203,638 linhas, 9,767 fundos (1.0s)
+[03:02:02]   inf_diario_fi_202210.zip: 196,674 linhas, 9,921 fundos (1.0s)
+[03:02:03]   inf_diario_fi_202211.zip: 199,373 linhas, 10,044 fundos (1.0s)
+[03:02:04]   inf_diario_fi_202212.zip: 222,294 linhas, 10,207 fundos (1.1s)
+[03:02:06]   inf_diario_fi_202301.zip: 225,312 linhas, 10,300 fundos (1.1s)
+[03:02:06]   inf_diario_fi_202302.zip: 185,882 linhas, 10,370 fundos (0.9s)
+[03:02:08]   inf_diario_fi_202303.zip: 239,892 linhas, 10,574 fundos (1.1s)
+[03:02:08]   inf_diario_fi_202304.zip: 190,983 linhas, 10,684 fundos (0.9s)
+[03:02:10]   inf_diario_fi_202305.zip: 236,290 linhas, 10,816 fundos (1.1s)
+[03:02:11]   inf_diario_fi_202306.zip: 228,043 linhas, 10,948 fundos (1.1s)
+[03:02:12]   inf_diario_fi_202307.zip: 230,816 linhas, 11,060 fundos (1.1s)
+[03:02:13]   inf_diario_fi_202308.zip: 255,512 linhas, 11,180 fundos (1.2s)
+[03:02:14]   inf_diario_fi_202309.zip: 225,386 linhas, 11,532 fundos (1.0s)
+[03:02:15]   inf_diario_fi_202310.zip: 242,148 linhas, 11,565 fundos (1.1s)
+[03:02:16]   inf_diario_fi_202311.zip: 231,763 linhas, 11,656 fundos (1.1s)
+[03:02:17]   inf_diario_fi_202312.zip: 234,252 linhas, 11,817 fundos (1.2s)
+[03:02:19]   inf_diario_fi_202401.zip: 260,358 linhas, 11,892 fundos (1.3s)
+[03:02:20]   inf_diario_fi_202402.zip: 226,443 linhas, 11,996 fundos (1.1s)
+[03:02:21]   inf_diario_fi_202403.zip: 240,228 linhas, 12,099 fundos (1.2s)
+[03:02:22]   inf_diario_fi_202404.zip: 267,018 linhas, 12,238 fundos (1.3s)
+[03:02:24]   inf_diario_fi_202405.zip: 258,052 linhas, 12,389 fundos (1.3s)
+[03:02:25]   inf_diario_fi_202406.zip: 248,270 linhas, 12,512 fundos (1.2s)
+[03:02:26]   inf_diario_fi_202407.zip: 288,647 linhas, 12,637 fundos (1.4s)
+[03:02:27]   inf_diario_fi_202408.zip: 278,993 linhas, 12,794 fundos (1.3s)
+[03:02:29]   inf_diario_fi_202409.zip: 269,432 linhas, 12,925 fundos (1.2s)
+[03:02:30]   inf_diario_fi_202410.zip: 298,266 linhas, 13,087 fundos (1.4s)
+[03:02:31]   inf_diario_fi_202411.zip: 248,773 linhas, 13,187 fundos (1.2s)
+[03:02:33]   inf_diario_fi_202412.zip: 277,157 linhas, 13,303 fundos (1.3s)
+[03:02:34]   inf_diario_fi_202501.zip: 292,487 linhas, 13,392 fundos (1.4s)
+[03:02:35]   inf_diario_fi_202502.zip: 268,032 linhas, 13,504 fundos (1.2s)
+[03:02:36]   inf_diario_fi_202503.zip: 256,847 linhas, 13,623 fundos (1.2s)
+[03:02:38]   inf_diario_fi_202504.zip: 272,382 linhas, 13,710 fundos (1.3s)
+[03:02:39]   inf_diario_fi_202505.zip: 288,230 linhas, 13,842 fundos (1.3s)
+[03:02:40]   inf_diario_fi_202506.zip: 276,803 linhas, 13,973 fundos (1.3s)
+[03:02:42]   inf_diario_fi_202507.zip: 321,411 linhas, 14,093 fundos (1.5s)
+[03:02:43]   inf_diario_fi_202508.zip: 295,892 linhas, 14,204 fundos (1.3s)
+[03:02:45]   inf_diario_fi_202509.zip: 312,547 linhas, 14,318 fundos (1.4s)
+[03:02:46]   inf_diario_fi_202510.zip: 329,352 linhas, 14,465 fundos (1.5s)
+[03:02:47]   inf_diario_fi_202511.zip: 274,905 linhas, 14,597 fundos (1.2s)
+[03:02:49]   inf_diario_fi_202512.zip: 321,897 linhas, 14,783 fundos (1.5s)
+[03:02:51]   inf_diario_fi_202601.zip: 309,971 linhas, 14,892 fundos (1.4s)
+[03:02:53]   inf_diario_fi_202602.zip: 267,356 linhas, 15,007 fundos (1.2s)
+[03:02:55]   inf_diario_fi_202603.zip: 330,248 linhas, 15,138 fundos (1.5s)
+[03:02:56]   inf_diario_fi_202604.zip: 303,166 linhas, 15,268 fundos (1.3s)
+[03:02:58]   inf_diario_fi_202605.zip: 305,395 linhas, 15,405 fundos (1.4s)
+[03:03:00]   inf_diario_fi_202606.zip: 323,494 linhas, 15,522 fundos (1.4s)
+[03:03:02]   inf_diario_fi_202607.zip: 356,485 linhas, 15,647 fundos (1.5s)
+[03:03:03]   inf_diario_fi_202608.zip: 328,407 linhas, 15,787 fundos (1.4s)
+[03:03:05]   inf_diario_fi_202609.zip: 331,193 linhas, 15,923 fundos (1.4s)
+[03:03:08]   inf_diario_fi_202610.zip: 332,583 linhas, 15,988 fundos (1.5s)
+[03:03:10]   inf_diario_fi_202611.zip: 299,317 linhas, 16,017 fundos (1.3s)
+[03:03:10]   inf_diario_fi_202612.zip: 11 linhas, 11 fundos (0.0s)
+[03:03:12] matriz: 16,428 fundos x 2,571 dias (2016-10-03 a 2026-12-01)
+[03:03:12] 3/5 CDI
+[03:03:31] CDI: 8135 dias (1994-07-04 a 2026-12-01)
+[03:03:31] calendário longo: 8,157 dias úteis desde 1994-07-04 (benchmarks); fundos desde 2016-10-03
+[03:03:31] data de referência: 2026-11-30 (14,532 informes; pico recente 15,904)
+[03:03:31] 4/5 métricas por fundo
+[03:03:47]   2,000 fundos gravados
+[03:04:00]   4,000 fundos gravados
+[03:04:10]   6,000 fundos gravados
+[03:04:17]   8,000 fundos gravados
+[03:04:21]   10,000 fundos gravados
+[03:04:21] 4b/5 benchmarks
+[03:04:32]   ^BVSP: 6179 pontos via B3 (2002-01-02 a 2026-12-02)
+[03:04:35]   ^GSPC: 2513 pontos via Nasdaq (ETF SPY) (2016-12-02 a 2026-12-02)
+[03:04:39]   ^NDX: 6413 pontos via Nasdaq (2001-12-10 a 2026-12-01)
+[03:04:40]   URTH: 2513 pontos via Nasdaq (2016-12-02 a 2026-12-02)
+[03:04:42]   GLD: 2513 pontos via Nasdaq (2016-12-02 a 2026-12-02)
+[03:04:45]   AIQ: 2150 pontos via Nasdaq (2018-05-15 a 2026-12-02)
+[03:04:53]   IFIX: 3701 pontos via B3 (2010-12-30 a 2026-12-02)
+[03:05:01]   BTC-USD: 3990 pontos via Coinbase (2016-01-01 a 2026-12-03)
+[03:05:20]   PTAX: 8163 dias
+[03:05:24]   IPCA: 392 meses (último 2026-10)
+[03:05:48]   Poupança: 176 meses
+[03:05:49]   ANBIMA IMA: 9 índices em 2026-12-02 (9 novos; 396 registros acumulados)
+[03:05:49]   IMA-B: proxy pelo fundo Caixa Brasil IMA-B Títulos Públicos com emenda oficial
+[03:05:49]   IRF-M: proxy pelo fundo Caixa Brasil IRF-M Títulos Públicos com emenda oficial
+[03:05:49]   17 benchmarks, 6 históricos
+[03:05:50] 4c/5 Tesouro Direto
+[03:06:14]   Tesouro: CSV baixado do Tesouro Transparente (14,741,732 bytes)
+[03:06:14]   Tesouro: 92,620 linhas no período, 58 títulos ativos
+[03:06:15]   Tesouro: 58 títulos publicados
+[03:06:15] 4d/5 ações e BDRs
+[03:06:15]   ETFs: 244 fundos na lista da B3
+[03:08:40]   COTAHIST: 2114 papéis no arquivo, 1221 com liquidez (último pregão 2026-12-02)
+[03:08:41]   COTAHIST 2016: 324 papéis do universo
+[03:08:42]   COTAHIST 2017: 359 papéis do universo
+[03:08:42]   COTAHIST 2018: 372 papéis do universo
+[03:08:43]   COTAHIST 2019: 460 papéis do universo
+[03:08:45]   COTAHIST 2020: 674 papéis do universo
+[03:08:47]   COTAHIST 2021: 816 papéis do universo
+[03:08:50]   COTAHIST 2022: 924 papéis do universo
+[03:08:53]   COTAHIST 2023: 980 papéis do universo
+[03:08:56]   COTAHIST 2024: 1055 papéis do universo
+[03:09:00]   COTAHIST 2025: 1154 papéis do universo
+[03:09:02]   FII: valor patrimonial da cota pela coluna Valor_Patrimonial_Cotas
+[03:09:02]   FII: 1622 ISINs e 1686 fundos com dividend yield mensal na CVM
+[03:09:19]   100 de 1221 papéis (16s)
+[03:09:34]   200 de 1221 papéis (31s)
+[03:09:48]   300 de 1221 papéis (45s)
+[03:09:56]   400 de 1221 papéis (53s)
+[03:10:06]   500 de 1221 papéis (64s)
+[03:10:16]   600 de 1221 papéis (73s)
+[03:10:22]   700 de 1221 papéis (80s)
+[03:10:31]   800 de 1221 papéis (89s)
+[03:10:37]   900 de 1221 papéis (95s)
+[03:10:43]   1000 de 1221 papéis (100s)
+[03:10:47]   1100 de 1221 papéis (104s)
+[03:10:53]   1200 de 1221 papéis (111s)
+[03:10:55]   séries montadas: 1221 papéis, 261 emissores e 277 FIIs consultados na B3 (112s); 23 sem proventos
+[03:10:55]   setores: 316 de 316 ações com classificação da B3; FIIs por fonte: {'carteira': 158, 'cvm': 78, 'nome': 19}
+[03:11:36]   RAD (CVM): 337 ITR/DFP nos últimos 21 dias (listas em 5s, 20 dias do cache); 2 fora do extrato semanal, 1 baixados em 26s, 2 acrescentados
+[03:11:36]   fundamentos CVM: 12 arquivos (ITR/DFP 2021-2026), 261 de 261 companhias com dados, 257 com lucro de 12 meses, 261 com data de entrega (41s)
+[03:11:36]   fundamentos: 316 papéis com indicadores (261 companhias)
 /home/runner/work/hubmaison-comparador-ativos/hubmaison-comparador-ativos/pipeline/build_data.py:1213: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
   json.dump({"gerado": datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"), "referencia": hoje.isoformat(), "companhias": res_indice},
 /home/runner/work/hubmaison-comparador-ativos/hubmaison-comparador-ativos/pipeline/build_data.py:1217: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
   json.dump({"gerado": datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"), "referencia": hoje.isoformat(),
-[11:56:03]   valuation: 316 ações com múltiplos e indicadores; 316 com cotações diárias completas (OHLC)
-[11:56:03]   resultados: 316 papéis com o JSON do post (316 com data de entrega à CVM)
-[11:56:03]   1221 papéis publicados (316 ações, 468 BDRs, 279 FIIs, 158 ETFs); 566 com fundamentos, 741 com setor
-[11:56:03] 5/5 índice e metadados
+[03:11:48]   valuation: 316 ações com múltiplos e indicadores; 316 com cotações diárias completas (OHLC)
+[03:11:48]   resultados: 316 papéis com o JSON do post (316 com data de entrega à CVM)
+[03:11:48]   1217 papéis publicados (316 ações, 467 BDRs, 276 FIIs, 158 ETFs); 565 com fundamentos, 739 com setor
+[03:11:48] 5/5 índice e metadados
 /home/runner/work/hubmaison-comparador-ativos/hubmaison-comparador-ativos/pipeline/build_data.py:1238: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
   "gerado": datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"),
-[11:56:04]   Focus de 2026-11-27: Selic {'2026': 13.75, '2027': 13.0, '2028': 11.25, '2029': 10.75, '2030': 10.25} · IPCA {'2026': 5.17, '2027': 5.19, '2028': 4.0, '2029': 4.0, '2030': 3.92} · câmbio {'2026': 5.6, '2027': 5.5, '2028': 5.51, '2029': 5.55, '2030': 5.6}
-[11:56:15]   15 anos (mín/mediana/máx): cdi 1.9/10.65/14.9 desde 2011-12 · ipca12 1.88/5.19/12.13 desde 2011-12 · real10 2.49/5.61/8.13 desde 2011-12
-[11:56:15]   perfis publicados: 126 gestoras, 1137 fundos
-[11:56:15]   COEs: 7 estruturas do catálogo
-[11:56:15] concluído: 10,178 fundos publicados em 755s (parados 528, poucos cotistas 5,697, histórico curto 25)
+[03:11:49]   Focus de 2026-11-27: Selic {'2026': 13.75, '2027': 13.0, '2028': 11.25, '2029': 10.75, '2030': 10.25} · IPCA {'2026': 5.17, '2027': 5.19, '2028': 4.0, '2029': 4.0, '2030': 3.92} · câmbio {'2026': 5.6, '2027': 5.5, '2028': 5.51, '2029': 5.55, '2030': 5.6}
+[03:12:03]   15 anos (mín/mediana/máx): cdi 1.9/10.65/14.9 desde 2011-12 · ipca12 1.88/5.19/12.13 desde 2011-12 · real10 2.49/5.61/8.13 desde 2011-12
+[03:12:03]   perfis publicados: 126 gestoras, 1137 fundos
+[03:12:03]   COEs: 7 estruturas do catálogo
+[03:12:03] concluído: 10,178 fundos publicados em 699s (parados 528, poucos cotistas 5,697, histórico curto 25)
