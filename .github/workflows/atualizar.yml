@@ -106,6 +106,24 @@ jobs:
           git commit -q -m "resultados: execução ${{ github.run_id }}"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:resultados
 
+      # Migração para a Hostinger (dezembro de 2026): os mesmos dados também vão para hubmaison.com/comparadordeativos/data.
+      # Um pacote .zip só, entregue a hostinger/receber-dados.php, que confere, abre numa pasta nova e troca de uma vez.
+      # A prova de origem é o token OIDC desta execução (permissão id-token, já usada pelo Pages): não há segredo guardado.
+      # Durante a transição o GitHub Pages continua publicando e uma falha aqui não impede a publicação de lá.
+      - name: Enviar os dados para a Hostinger
+        continue-on-error: true
+        timeout-minutes: 15
+        run: |
+          (cd dist/data && zip -q -r -6 "$RUNNER_TEMP/dados.zip" .)
+          ls -l "$RUNNER_TEMP/dados.zip"
+          TOKEN=$(curl -sS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://hubmaison.com/comparadordeativos" | python3 -c "import json,sys; print(json.load(sys.stdin)['value'])")
+          echo "::add-mask::$TOKEN"
+          SHA=$(sha256sum "$RUNNER_TEMP/dados.zip" | cut -d' ' -f1)
+          curl -sS --fail-with-body --max-time 840 -X POST --data-binary @"$RUNNER_TEMP/dados.zip" \
+            -H "Content-Type: application/zip" -H "Authorization: Bearer $TOKEN" -H "X-Token-Github: $TOKEN" -H "X-Sha256: $SHA" \
+            https://hubmaison.com/comparadordeativos/receber-dados.php | tee "$RUNNER_TEMP/hostinger.json"
+          { echo "### Hostinger"; echo '```'; cat "$RUNNER_TEMP/hostinger.json"; echo '```'; } >> $GITHUB_STEP_SUMMARY
+
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
