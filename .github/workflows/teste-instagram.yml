@@ -1,6 +1,7 @@
 name: Teste do token do Instagram (só leitura)
 
 # Branch de teste: confere o token e a conta sem publicar nada. Não imprime o token.
+# 04/12/2026: rodado no hubmaison-posts para conferir o token do usuário do sistema (Maison Posts).
 on:
   workflow_dispatch:
   push:
