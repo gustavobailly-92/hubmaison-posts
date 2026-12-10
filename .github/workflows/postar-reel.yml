@@ -1,0 +1,48 @@
+name: Publicar Reel no Instagram
+run-name: "Reel: ${{ github.ref_name }}"
+
+# Publica um Reel aprovado pelo Gustavo. A pasta fica em reels/<slug>/ numa branch reel/<slug>:
+# video.mp4, legenda.txt e, opcionais, capa.jpg e colaboradores.txt. Roda quando a pasta chega na branch.
+# O resultado volta para a mesma branch: publicado.json (link do post) ou erro.txt.
+on:
+  push:
+    branches: ["reel/**"]
+    paths: ["reels/**/video.mp4", "reels/**/legenda.txt"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: instagram
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Publicar
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_API_VERSION: ${{ vars.IG_API_VERSION }}
+          REPO: ${{ github.repository }}
+          REF: ${{ github.ref_name }}
+        run: |
+          SLUG="${GITHUB_REF_NAME#reel/}"
+          python instagram/postar_reel.py "$SLUG" > saida.txt 2>&1 || cp saida.txt "reels/$SLUG/erro.txt"
+          cat saida.txt
+      - name: Registrar o resultado na branch
+        run: |
+          SLUG="${GITHUB_REF_NAME#reel/}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "reels/$SLUG/publicado.json" "reels/$SLUG/erro.txt" 2>/dev/null || true
+          git add -A "reels/$SLUG"
+          git commit -m "resultado do reel: $SLUG" || exit 0
+          git push origin "HEAD:$GITHUB_REF_NAME"
+          test ! -f "reels/$SLUG/erro.txt"
