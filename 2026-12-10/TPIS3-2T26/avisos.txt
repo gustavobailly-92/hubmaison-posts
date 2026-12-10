@@ -1,0 +1,3 @@
+nome não revisado: "Triunfo Part" é o nome curto da B3; pôr o nome usual em post/nomes.csv (TPIS) e refazer
+lucro maior que a receita em 2T26
+receita de 2T26 é 0.2x a de 1T26

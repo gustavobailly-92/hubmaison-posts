@@ -1,0 +1,30 @@
+TPIS3 | Resultado do 2T26
+
+Receita líquida: R$ 30,8 mi (−87,9% vs 2T25)
+EBITDA: R$ 19,9 mi (−80,0% vs 2T25)
+Lucro líquido: −R$ 1,31 bi (n.m. vs 2T25)
+Maior variação contra o 2T25: receita líquida, −87,9% (R$ 30,8 mi no 2T26, contra R$ 256 mi no 2T25).
+
+Variação em 12, 24 e 36 meses (receita, EBITDA e lucro somados em 12 meses):
+Receita líquida: −43,1% | −46,8% | −20,1%
+EBITDA: n.m. | n.m. | n.m.
+Lucro líquido: n.m. | n.m. | n.m.
+Patrimônio líquido: n.m. | n.m. | n.m.
+Dívida bruta: −79,1% | −80,3% | −82,6%
+Ativo total: −15,5% | −20,2% | −19,9%
+
+Preço e múltiplos, hoje | 12 | 24 | 36 meses antes:
+Preço TPIS3 (sem proventos): R$ 12,49 | R$ 4,17 | R$ 6,45 | R$ 4,03
+P/VP: n.m. | 0,21x | 0,31x | 0,23x
+EV/EBITDA: n.m. | 8,03x | 5,43x | 12,51x
+
+P/VP de n.m., P/L de n.m. na cotação de 09/12/2026.
+
+n.m.: não mensurável, há valor negativo em um dos períodos ou a variação passa de 999%.
+n.m.: não mensurável, PL, lucro ou EBITDA de 12 meses negativo, ou múltiplo acima de 100x.
+
+Fontes: ITR do 2T26 entregue à CVM em 09/12/2026; múltiplos: Cálculo com a cotação de fechamento na B3 em 09/12/2026 e as demonstrações entregues à CVM. EBITDA: resultado antes do resultado financeiro e dos tributos, mais depreciação e amortização (DVA), sem os ajustes que a empresa divulga.
+
+Conteúdo informativo, sem recomendação de compra ou venda.
+
+#TPIS3 #resultados #2T26 #b3
