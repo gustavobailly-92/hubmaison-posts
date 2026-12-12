@@ -1,0 +1,30 @@
+TPIS3 | Resultado do 3T26
+
+Receita líquida: R$ 105 mi (−63,1% vs 3T25)
+EBITDA: −R$ 20,5 mi (n.m. vs 3T25)
+Lucro líquido: −R$ 46,2 mi (n.m. vs 3T25)
+Maior variação contra o 3T25: receita líquida, −63,1% (R$ 105 mi no 3T26, contra R$ 284 mi no 3T25).
+
+Variação em 12, 24 e 36 meses (receita, EBITDA e lucro somados em 12 meses):
+Receita líquida: −56,2% | −61,8% | −47,9%
+EBITDA: n.m. | n.m. | n.m.
+Lucro líquido: n.m. | n.m. | n.m.
+Patrimônio líquido: n.m. | n.m. | n.m.
+Dívida bruta: −62,6% | −65,2% | −69,1%
+Ativo total: −6,2% | −13,0% | −15,4%
+
+Preço e múltiplos, hoje | 12 | 24 | 36 meses antes:
+Preço TPIS3 (sem proventos): R$ 14,00 | R$ 4,39 | R$ 6,48 | R$ 4,04
+P/VP: n.m. | 0,22x | 0,30x | 0,21x
+EV/EBITDA: n.m. | 9,55x | 4,74x | 7,00x
+
+P/VP de n.m., P/L de n.m. na cotação de 11/12/2026.
+
+n.m.: não mensurável, há valor negativo em um dos períodos ou a variação passa de 999%.
+n.m.: não mensurável, PL, lucro ou EBITDA de 12 meses negativo, ou múltiplo acima de 100x.
+
+Fontes: ITR do 3T26 entregue à CVM em 11/12/2026; múltiplos: Cálculo com a cotação de fechamento na B3 em 11/12/2026 e as demonstrações entregues à CVM. EBITDA: resultado antes do resultado financeiro e dos tributos, mais depreciação e amortização (DVA), sem os ajustes que a empresa divulga.
+
+Conteúdo informativo, sem recomendação de compra ou venda.
+
+#TPIS3 #resultados #3T26 #b3

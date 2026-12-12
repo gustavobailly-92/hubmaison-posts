@@ -1,0 +1,2 @@
+nome não revisado: "Triunfo Part" é o nome curto da B3; pôr o nome usual em post/nomes.csv (TPIS) e refazer
+receita de 3T26 é 3.4x a de 2T26
