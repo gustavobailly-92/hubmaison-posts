@@ -1,0 +1,19 @@
+name: Diagnóstico do Focus (não publica)
+on:
+  push:
+    branches: ["diag/**"]
+permissions:
+  contents: read
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          cd focus
+          python fetch_focus.py --data 2026-12-24 --divulgacao 2026-12-30
+          echo "JSONB64:$(gzip -9c dados/focus-2026-12-30.json | base64 -w0)"
