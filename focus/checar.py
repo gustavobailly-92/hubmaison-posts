@@ -96,6 +96,8 @@ def main():
             x1, y1 = int(it["x"] + it["w"]), int(it["y"] + it["h"])
             if x0 < MARGEM - 2 or y0 < MARGEM - 2 or x1 > 1080 - MARGEM + 2 or y1 > 1350 - MARGEM + 2:
                 falhas.append(f"{rot}: fora da margem ({x0},{y0},{x1},{y1})")
+            if x0 >= 1080 or y0 >= 1350 or x1 <= 0 or y1 <= 0:
+                continue  # inteiro fora da tela: já é falha, e não há fundo para medir
             # fundo: mediana da moldura de 6 px em volta da caixa
             px = []
             for xx in range(max(0, x0 - 6), min(1080, x1 + 6), 3):

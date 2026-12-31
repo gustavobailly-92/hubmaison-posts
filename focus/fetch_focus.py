@@ -137,6 +137,12 @@ def montar(raw, data_alvo=None):
             if x["Data"] == ult_data and anos[0] <= int(x["DataReferencia"]) <= anos[0] + HORIZONTE]
         out["indicadores"].append(item)
 
+    # Na virada do ano a Selic ganha o quinto ano antes dos outros indicadores: o slide do horizonte
+    # mostra só os anos que os quatro têm, para as colunas valerem para todas as linhas
+    comuns = set.intersection(*({h["ano"] for h in i["horizonte"]} for i in out["indicadores"]))
+    for i in out["indicadores"]:
+        i["horizonte"] = [h for h in i["horizonte"] if h["ano"] in comuns]
+
     out["destaque"] = escolher_destaque(out)
     out["textos"] = textos(out)
     return out
