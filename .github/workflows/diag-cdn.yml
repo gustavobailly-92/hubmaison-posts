@@ -1,0 +1,15 @@
+name: Diagnóstico da entrega das imagens (não publica)
+on:
+  push:
+    branches: ["diag/cdn"]
+permissions:
+  contents: read
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          U=https://hubmaison.com/posts-midia/126fe7865e4f127c2d6d7259da438ca5/01.jpg
+          for a in "" "?original=1"; do for h in "X-A: 1" "Accept: image/jpeg" "User-Agent: facebookexternalhit/1.1" "Cache-Control: no-transform"; do
+            echo "== [$a] [$h]"; curl -s -D - -o x -H "$h" "$U$a" | grep -iE '^(HTTP|content-|cache|server|x-|vary|cf-|age|via)'; stat -c %s x; file x; sha256sum x; done; done
