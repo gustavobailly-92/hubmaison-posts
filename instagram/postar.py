@@ -82,7 +82,7 @@ def main() -> None:
     if len(legenda) > 2200 or legenda.count("#") > 30:
         raise SystemExit(f"legenda fora do limite do Instagram: {len(legenda)} caracteres, {legenda.count('#')} hashtags")
     uid = os.environ["IG_USER_ID"]
-    base = hospedar(imgs, f"https://raw.githubusercontent.com/{os.environ['REPO']}/posts/{pasta}/")
+    base = hospedar(imgs, "" if ensaio else f"https://raw.githubusercontent.com/{os.environ['REPO']}/posts/{pasta}/")
     filhos = []
     for im in imgs:
         r = chamar("POST", f"{uid}/media", {"image_url": base + os.path.basename(im), "is_carousel_item": "true"})

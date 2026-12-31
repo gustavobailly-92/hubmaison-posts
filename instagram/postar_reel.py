@@ -5,7 +5,8 @@ capa.jpg (capa do Reel, buscada pela Meta por URL pública temporária, midia.py
 por linha, convite de collab). O vídeo sobe direto do runner (envio retomável); se a Meta recusar, tenta por URL pública.
 Grava publicado.json na pasta. O token nunca é impresso.
 
-Uso: python instagram/postar_reel.py <slug>      (variável REF = branch onde a pasta está)
+Uso: python instagram/postar_reel.py <slug> [--ensaio]     (variável REF = branch onde a pasta está)
+--ensaio monta o Reel na Meta e para antes de publicar, sem convidar colaboradores e sem gravar nada.
 """
 from __future__ import annotations
 
@@ -48,24 +49,25 @@ def enviar(container: str, caminho: str) -> None:
 
 
 def main() -> None:
+    ensaio = "--ensaio" in sys.argv[2:]
     slug = sys.argv[1].strip().strip("/")
     if not re.fullmatch(r"[a-z0-9-]{3,60}", slug):
         raise SystemExit(f"slug inválido: {slug!r}")
     local = os.path.join("reels", slug)
-    if os.path.exists(os.path.join(local, "publicado.json")):
+    if not ensaio and os.path.exists(os.path.join(local, "publicado.json")):
         raise SystemExit(f"{slug} já foi publicado (publicado.json existe); nada a fazer")
     video = os.path.join(local, "video.mp4")
     legenda = open(os.path.join(local, "legenda.txt"), encoding="utf-8").read().strip()
     if len(legenda) > 2200 or legenda.count("#") > 30:
         raise SystemExit("legenda fora do limite do Instagram")
     uid = os.environ["IG_USER_ID"]
-    base = f"https://raw.githubusercontent.com/{os.environ['REPO']}/{os.environ['REF']}/reels/{slug}/"
+    base = "" if ensaio else f"https://raw.githubusercontent.com/{os.environ['REPO']}/{os.environ['REF']}/reels/{slug}/"
     p = {"media_type": "REELS", "caption": legenda, "share_to_feed": "true"}
     capa = os.path.join(local, "capa.jpg")
     if os.path.exists(capa):
         p["cover_url"] = hospedar([capa], base) + "capa.jpg"
     col = os.path.join(local, "colaboradores.txt")
-    if os.path.exists(col):
+    if os.path.exists(col) and not ensaio:
         nomes = [l.strip().lstrip("@") for l in open(col, encoding="utf-8") if l.strip()]
         if nomes:
             p["collaborators"] = json.dumps(nomes)
@@ -78,6 +80,9 @@ def main() -> None:
         cid = chamar("POST", f"{uid}/media", {**p, "video_url": hospedar([video], base) + "video.mp4"})["id"]
         modo = "URL pública"
     esperar(cid)
+    if ensaio:
+        print(f"ensaio ok: {slug}, vídeo por {modo}; nada foi publicado")
+        return
     mid = chamar("POST", f"{uid}/media_publish", {"creation_id": cid})["id"]
     link = chamar("GET", mid, {"fields": "permalink"}).get("permalink")
     json.dump({"media_id": mid, "permalink": link, "modo": modo, "publicado_em": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())},

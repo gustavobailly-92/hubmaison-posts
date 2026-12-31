@@ -46,15 +46,17 @@ def _enviar(arquivos: list[str]) -> str:
 
 
 def _no_ar(base: str, arquivos: list[str]) -> None:
-    """Confere, sem credencial nenhuma, que cada arquivo abre e tem o tamanho certo."""
+    """Confere, sem credencial nenhuma, que cada arquivo abre e chega idêntico ao original
+    (a CDN da Hostinger recomprime imagem quando o .htaccess não manda no-transform)."""
     for a in arquivos:
         with urllib.request.urlopen(urllib.request.Request(base + os.path.basename(a), headers=AGENTE), timeout=120) as r:
-            if len(r.read()) != os.path.getsize(a):
-                raise RuntimeError(f"{os.path.basename(a)} chegou com tamanho diferente")
+            if r.read() != open(a, "rb").read():
+                raise RuntimeError(f"{os.path.basename(a)} chegou diferente do original")
 
 
 def hospedar(arquivos: list[str], reserva: str) -> str:
-    """Devolve o endereço público (com / no fim) onde estão os arquivos. reserva: o endereço no raw.githubusercontent.com."""
+    """Devolve o endereço público (com / no fim) onde estão os arquivos. reserva: o endereço no raw.githubusercontent.com
+    (vazio: sem reserva, para o ensaio só passar se a Hostinger funcionar)."""
     erro = None
     for espera in (0, 15, 45):
         time.sleep(espera)
@@ -67,8 +69,10 @@ def hospedar(arquivos: list[str], reserva: str) -> str:
             erro = e
             print(f"::warning::Hostinger não recebeu as imagens ({e})")
     try:
+        if not reserva:
+            raise RuntimeError("sem reserva")
         _no_ar(reserva, arquivos)
     except Exception:  # noqa: BLE001
-        raise SystemExit(f"sem endereço público para as imagens: a Hostinger falhou ({erro}) e o repositório é privado") from None
+        raise SystemExit(f"sem endereço público para as imagens: a Hostinger falhou ({erro}) e não há reserva no GitHub") from None
     print("::warning::Usando o endereço do GitHub como reserva; ele deixa de existir quando o repositório for privado")
     return reserva
