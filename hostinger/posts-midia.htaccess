@@ -1,0 +1,7 @@
+# public_html/posts-midia/.htaccess (vai para a Hostinger com o nome .htaccess)
+# Imagens temporárias dos posts: sem listagem de pasta e fora do Google.
+Options -Indexes
+<IfModule mod_headers.c>
+  Header set X-Robots-Tag "noindex"
+  Header set X-Content-Type-Options "nosniff"
+</IfModule>

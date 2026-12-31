@@ -1,0 +1,38 @@
+name: Testar a publicação (não publica)
+
+# Ensaio completo com um carrossel da branch posts: envia as imagens à Hostinger, a Meta busca e monta o carrossel, e para aí.
+# Serve para conferir o caminho depois de mexer na publicação ou na visibilidade do repositório.
+on:
+  push:
+    branches: ["teste-midia/**"]
+  workflow_dispatch:
+    inputs:
+      pasta:
+        description: "Pasta da branch posts (vazio: o Natal de 2026)"
+        required: false
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  ensaio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: posts
+          path: posts
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Ensaio
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_API_VERSION: ${{ vars.IG_API_VERSION }}
+          REPO: ${{ github.repository }}
+          PASTA: ${{ inputs.pasta || '2026-12-25/DATA-natal' }}
+        run: python instagram/postar.py "$PASTA" --ensaio
