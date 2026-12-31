@@ -29,6 +29,8 @@ def validar(d):
     for i in d.get("indicadores", []):
         if len(i.get("horizonte", [])) < 4:
             erros.append(f"{i['chave']}: horizonte com menos de 4 anos")
+    if len({tuple(h["ano"] for h in i.get("horizonte", [])) for i in d.get("indicadores", [])}) > 1:
+        erros.append("horizonte com anos diferentes entre os indicadores")
     for k, v in d.get("textos", {}).items():
         if len(re.sub(r"<[^>]+>", "", v)) > 110:
             erros.append(f"texto {k} longo demais ({len(v)} caracteres)")
