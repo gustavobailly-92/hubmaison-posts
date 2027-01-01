@@ -1,0 +1,12 @@
+# public_html/posts-midia/.htaccess (vai para a Hostinger com o nome .htaccess)
+# Imagens temporárias dos posts: sem listagem de pasta e fora do Google.
+# no-transform: a CDN da Hostinger recomprime JPEG (perde qualidade); no-store: nada fica nela depois de apagado aqui.
+Options -Indexes
+<IfModule mod_expires.c>
+  ExpiresActive Off
+</IfModule>
+<IfModule mod_headers.c>
+  Header set Cache-Control "no-store, no-transform"
+  Header set X-Robots-Tag "noindex"
+  Header set X-Content-Type-Options "nosniff"
+</IfModule>

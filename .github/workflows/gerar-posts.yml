@@ -21,6 +21,7 @@ on:
 
 permissions:
   contents: write
+  id-token: write   # prova de origem para hospedar as imagens (instagram/midia.py)
 
 concurrency:
   group: posts

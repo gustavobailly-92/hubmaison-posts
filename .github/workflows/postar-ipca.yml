@@ -26,6 +26,7 @@ on:
 
 permissions:
   contents: write
+  id-token: write   # prova de origem para hospedar as imagens (instagram/midia.py)
 
 concurrency:
   group: instagram
@@ -87,6 +88,5 @@ jobs:
           done
           cp "ipca-mensal/saida/$REF/legenda.txt" "posts/$PASTA/"
           git -C posts add "$PASTA" && git -C posts commit -q -m "ipca: $PASTA" && git -C posts push -q origin HEAD:posts
-          sleep 20   # tempo para o raw.githubusercontent.com servir as imagens novas
           python instagram/postar.py "$PASTA"
           git -C posts add "$PASTA/publicado.json" && git -C posts commit -q -m "publicado: $PASTA" && git -C posts push -q origin HEAD:posts
